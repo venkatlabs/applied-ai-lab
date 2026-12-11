@@ -51,6 +51,9 @@ const valid = (x: unknown): x is number => typeof x === "number" && Number.isFin
 const near = (x: number, y: number) => Math.abs(x - y) <= Math.max(0.01, Math.abs(y) * 1e-8);
 const inRange = (x: number, lo: number, hi: number) => valid(x) && x >= lo && x <= hi;
 
+/** Operating income after cash tax. A loss earns no tax refund: the statements assume no loss carryforward, so FCFF must not either. */
+const afterTaxOperatingIncome = (operatingIncome: number, taxRate: number) => operatingIncome > 0 ? operatingIncome * (1 - taxRate) : operatingIncome;
+
 export function buildThreeStatementModel(a: ModelAssumptions): ModelResult {
   const errors: string[] = [];
   const s = a.starting;
@@ -93,7 +96,7 @@ export function buildThreeStatementModel(a: ModelAssumptions): ModelResult {
     const changeInWorkingCapital=targetNwc-nwc;
     const cashFlowFromOperations=netIncome+depreciation-changeInWorkingCapital;
     const cashFlowAfterCapex=cashFlowFromOperations-capitalExpenditure;
-    const freeCashFlowToFirm=operatingIncome*(1-a.taxRate)+depreciation-capitalExpenditure-changeInWorkingCapital;
+    const freeCashFlowToFirm=afterTaxOperatingIncome(operatingIncome,a.taxRate)+depreciation-capitalExpenditure-changeInWorkingCapital;
     cash+=cashFlowAfterCapex;
     ppe+=capitalExpenditure-depreciation;
     equity+=netIncome;
@@ -113,7 +116,7 @@ export function buildThreeStatementModel(a: ModelAssumptions): ModelResult {
   // working capital is reinvested at the terminal rate, not at the final year's growth rate.
   const last=years[n-1];
   const terminalRevenue=last.revenue*(1+a.terminalGrowth);
-  const terminalFcf=terminalRevenue*a.operatingMargin[n-1]*(1-a.taxRate)
+  const terminalFcf=afterTaxOperatingIncome(terminalRevenue*a.operatingMargin[n-1],a.taxRate)
     +terminalRevenue*a.depreciationPctRevenue-terminalRevenue*a.capexPctRevenue
     -a.netWorkingCapitalPctRevenue*(terminalRevenue-last.revenue);
   const terminalValue=terminalFcf/(a.discountRate-a.terminalGrowth);
