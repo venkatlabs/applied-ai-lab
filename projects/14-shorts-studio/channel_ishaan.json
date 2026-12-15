@@ -1,0 +1,62 @@
+{
+  "channel": {
+    "handle": "@TBD-ishaan-and-dadi",
+    "url": "",
+    "timezone": "America/New_York",
+    "post_times": [
+      "17:30"
+    ],
+    "videos_per_day": 1
+  },
+  "series": {
+    "name": "Ishaan and Dadi",
+    "tagline": "Little stories. Big ideas from the Hindu tradition.",
+    "cta": "Follow for a new story every week.",
+    "audience": "kids",
+    "character": {
+      "name": "Ishaan",
+      "block": "Ishaan — a curious 7-year-old Indian-American boy with round glasses, short curly black hair, wearing a teal kurta over blue jeans and a red backpack.",
+      "voice": "a bright, earnest young boy's voice"
+    },
+    "default_hashtags": [
+      "#Shorts",
+      "#KidsStories",
+      "#Hinduism"
+    ],
+    "style": "warm stylized 3D animated children's film look, soft lighting, expressive faces, gentle comedic tone, clearly not photorealistic",
+    "narrator_voice": "a warm, gentle grandmother's voice speaking English with soft Hindi words"
+  },
+  "limits": {
+    "title_max_chars": 50,
+    "clip_seconds_max": 8,
+    "words_per_second": 2.5,
+    "youtube_hashtags": [
+      3,
+      5
+    ],
+    "short_form_hashtags": [
+      3,
+      5
+    ],
+    "spoken_words_per_second": 2.0,
+    "episode_seconds_target_min": 15,
+    "output_size": [
+      720,
+      1280
+    ]
+  },
+  "disclosure": {
+    "ai_generated": true
+  },
+  "veo": {
+    "model": "veo-3.1-fast-generate-preview",
+    "price_per_second_usd": 0.15,
+    "price_note": "Conservative estimate from third-party sources (Fast ~$0.10-0.15/s, Standard ~$0.40/s). Verify on Google's Gemini API pricing page and edit. Per-channel cap: this channel's state is separate; keep the two monthly caps summing to your real limit.",
+    "max_budget_usd_per_run": 5.0,
+    "max_budget_usd_per_month": 15.0
+  },
+  "trends": {
+    "geo": "US",
+    "seed_file": "topics.txt"
+  }
+}

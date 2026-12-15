@@ -1,10 +1,11 @@
 """Evals for multi-shot episodes, the idea bank, prompts, speech timing, trimming and the render loop."""
+import os
 import shutil
 import subprocess
 import tempfile
 from pathlib import Path
 
-from app import autopilot, speech
+from app import autopilot, config, speech
 from app.config import ROOT, load_episodes
 from app.copywriter import MockCopywriter
 from app.ideas import bank_ideas
@@ -102,7 +103,6 @@ def run(case, channel):
 
     # --- model download without the huggingface_hub library (a local fake server stands in for the internet)
     import http.server
-    import os
     import threading
     served = {"config.json": b"{}", "model.bin": b"x" * 500, "tokenizer.json": b"{}", "vocabulary.txt": b"a\n"}
 
@@ -228,3 +228,33 @@ def run(case, channel):
              retry.calls == ["raw_2.mp4", "raw_3.mp4"] and len(done) == 1 and abs(state.data["spend_usd"] - 3.0) < 1e-9,
              (retry.calls, state.data["spend_usd"]))
         case("the finished episode has a captioned final.mp4", (out / done[0] / "final.mp4").exists())
+
+    # second channel (Ishaan): selected by SHORTS_CHANNEL, separate files and state, whole bank passes lint
+    before = os.environ.get("SHORTS_CHANNEL")
+    try:
+        os.environ["SHORTS_CHANNEL"] = "ishaan"
+        ich = config.load_channel()
+        case("SHORTS_CHANNEL=ishaan selects its own channel, bank and state folder",
+             ich["series"]["character"]["name"] == "Ishaan" and config.bank_file().name == "ideas_bank_ishaan.jsonl"
+             and config.out_dir().parts[-2:] == ("channels", "ishaan"))
+        case("the kids channel is declared made-for-kids", ich["series"]["audience"] == "kids")
+        eps = bank_ideas(config.bank_file(), 99, set(), 1, ich)
+        used, bad = set(), []
+        for ep in eps:
+            plan = plan_episode(ich, ep, MockCopywriter(), used)
+            used.add(plan["copy"]["title"])
+            if not plan["report"]["ready"]:
+                bad.append(ep["id"])
+        case("all Ishaan bank episodes pass lint with its own channel", len(eps) == 10 and not bad, (len(eps), bad))
+        os.environ["SHORTS_CHANNEL"] = "bad name!"
+        try:
+            config.channel_name()
+            rejected = False
+        except config.ConfigError:
+            rejected = True
+        case("an unsafe channel name is rejected", rejected)
+    finally:
+        if before is None:
+            os.environ.pop("SHORTS_CHANNEL", None)
+        else:
+            os.environ["SHORTS_CHANNEL"] = before

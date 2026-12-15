@@ -6,6 +6,11 @@ on:
       episode_ids:
         description: "Episode ids to approve and upload to YouTube (space separated), e.g. b01-nap-negotiation b02-grocery-heist"
         required: true
+      channel:
+        description: "Which channel's episodes: bubbles or ishaan"
+        type: choice
+        options: [bubbles, ishaan]
+        default: bubbles
       execute:
         description: "Really upload (off = dry run showing the schedule)"
         type: boolean
@@ -26,6 +31,7 @@ jobs:
       run:
         working-directory: projects/14-shorts-studio
     env:
+      SHORTS_CHANNEL: ${{ inputs.channel || 'bubbles' }}
       YOUTUBE_CLIENT_ID: ${{ secrets.YOUTUBE_CLIENT_ID }}
       YOUTUBE_CLIENT_SECRET: ${{ secrets.YOUTUBE_CLIENT_SECRET }}
       YOUTUBE_REFRESH_TOKEN: ${{ secrets.YOUTUBE_REFRESH_TOKEN }}
