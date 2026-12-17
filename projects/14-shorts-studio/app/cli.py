@@ -5,7 +5,7 @@ from pathlib import Path
 
 from . import autopilot, pipeline
 from .captions import burn
-from .config import ROOT, ConfigError, load_channel
+from .config import ROOT, ConfigError, load_channel, out_dir
 from .env_loader import load_dotenv
 from .publish_youtube import PublishError, upload
 from .state import StateError
@@ -18,23 +18,23 @@ def parser():
 
     plan = sub.add_parser("plan", help="prompts -> Veo prompts, metadata, lint, schedule (free in mock mode)")
     plan.add_argument("prompts", nargs="?", default=str(ROOT / "prompts" / "bubbles_batch.jsonl"))
-    plan.add_argument("--out", default=str(ROOT / "out"))
+    plan.add_argument("--out", default=str(out_dir()))
     plan.add_argument("--channel")
     plan.add_argument("--copywriter", choices=["mock", "anthropic"], default="mock")
     plan.add_argument("--start", help="first publish date, YYYY-MM-DD (default: tomorrow)")
     plan.add_argument("--history", help="text file of previously used titles, one per line")
 
     cap = sub.add_parser("captions", help="burn captions.ass into raw.mp4 -> final.mp4 with ffmpeg")
-    cap.add_argument("--out", default=str(ROOT / "out"))
+    cap.add_argument("--out", default=str(out_dir()))
     cap.add_argument("--only", nargs="*")
 
     pub = sub.add_parser("publish-youtube", help="upload final.mp4 as private+scheduled")
-    pub.add_argument("--out", default=str(ROOT / "out"))
+    pub.add_argument("--out", default=str(out_dir()))
     pub.add_argument("--only", nargs="*")
     pub.add_argument("--execute", action="store_true")
 
     auto = sub.add_parser("autopilot", help="one cycle: trends -> ideas -> plan -> render -> captions -> review queue")
-    auto.add_argument("--out", default=str(ROOT / "out"))
+    auto.add_argument("--out", default=str(out_dir()))
     auto.add_argument("--count", type=int, default=3)
     auto.add_argument("--ideas", choices=["mock", "anthropic", "bank"], default="mock",
                       help="bank = the next curated episodes from ideas/ideas_bank.jsonl")
@@ -45,27 +45,27 @@ def parser():
     auto.add_argument("--only", help="render only this episode id (default: oldest clean planned episode)")
 
     rp = sub.add_parser("reprocess", help="redo trimming, captions and stitching from clips already rendered (free)")
-    rp.add_argument("--out", default=str(ROOT / "out"))
+    rp.add_argument("--out", default=str(out_dir()))
     rp.add_argument("--only", required=True, help="episode id")
 
     ing = sub.add_parser("ingest", help="caption clips you rendered by hand (out/<id>/raw.mp4) and queue them for review")
-    ing.add_argument("--out", default=str(ROOT / "out"))
+    ing.add_argument("--out", default=str(out_dir()))
 
     sub.add_parser("trends", help="print today's safe trending topics").add_argument("--live", action="store_true")
 
     rev = sub.add_parser("review", help="list episodes waiting for approval")
-    rev.add_argument("--out", default=str(ROOT / "out"))
+    rev.add_argument("--out", default=str(out_dir()))
     for name in ("approve", "reject"):
         cmd = sub.add_parser(name, help=f"{name} episodes by id")
         cmd.add_argument("ids", nargs="+")
-        cmd.add_argument("--out", default=str(ROOT / "out"))
+        cmd.add_argument("--out", default=str(out_dir()))
 
     rep = sub.add_parser("report", help="markdown summary of every episode (used for the GitHub Actions run page)")
-    rep.add_argument("--out", default=str(ROOT / "out"))
+    rep.add_argument("--out", default=str(out_dir()))
     rep.add_argument("--repo", help="owner/name, to link videos on the studio-data branch")
 
     pa = sub.add_parser("publish-approved", help="upload approved episodes as private + scheduled")
-    pa.add_argument("--out", default=str(ROOT / "out"))
+    pa.add_argument("--out", default=str(out_dir()))
     pa.add_argument("--only", nargs="*", help="upload just these approved episode ids")
     pa.add_argument("--execute", action="store_true")
     return p
@@ -123,7 +123,7 @@ def main(argv=None):
         elif args.command == "trends":
             from .state import State
             channel = load_channel()
-            for t in autopilot.gather_topics(channel, State(ROOT / "out" / "state.json"), 10, args.live):
+            for t in autopilot.gather_topics(channel, State(out_dir() / "state.json"), 10, args.live):
                 print(f"{t['score']:>9}  {t['source']:<16} {t['topic']}")
         elif args.command == "review":
             queue = autopilot.review_queue(args.out)

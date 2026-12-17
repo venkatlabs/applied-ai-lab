@@ -1,3 +1,4 @@
+import os
 import json
 from pathlib import Path
 
@@ -10,8 +11,31 @@ class ConfigError(ValueError):
     pass
 
 
+def channel_name():
+    """Which channel this run is for: env SHORTS_CHANNEL, default 'bubbles' (the original channel.json)."""
+    name = os.getenv("SHORTS_CHANNEL", "").strip().lower() or "bubbles"
+    if not name.replace("_", "").isalnum():
+        raise ConfigError(f"SHORTS_CHANNEL '{name}' must be letters, digits or underscores.")
+    return name
+
+
+def channel_file():
+    name = channel_name()
+    return ROOT / ("channel.json" if name == "bubbles" else f"channel_{name}.json")
+
+
+def bank_file():
+    name = channel_name()
+    return ROOT / "ideas" / ("ideas_bank.jsonl" if name == "bubbles" else f"ideas_bank_{name}.jsonl")
+
+
+def out_dir():
+    name = channel_name()
+    return ROOT / "out" if name == "bubbles" else ROOT / "out" / "channels" / name
+
+
 def load_channel(path=None):
-    path = Path(path) if path else ROOT / "channel.json"
+    path = Path(path) if path else channel_file()
     try:
         channel = json.loads(path.read_text())
     except (OSError, json.JSONDecodeError) as error:

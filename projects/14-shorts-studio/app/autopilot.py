@@ -9,7 +9,7 @@ from datetime import date
 from pathlib import Path
 
 from . import trends
-from .config import ROOT, load_channel
+from .config import ROOT, bank_file, load_channel
 from .copywriter import get_copywriter
 from .ideas import bank_ideas, generate_ideas
 from .media import finish_episode
@@ -116,7 +116,7 @@ def run_cycle(out, channel_path=None, count=3, ideas="mock", copywriter="mock",
     ingest_manual_clips(state, out, channel, log)
 
     if ideas == "bank":
-        episodes = bank_ideas(ROOT / "ideas" / "ideas_bank.jsonl", count, set(state.data["episodes"]),
+        episodes = bank_ideas(bank_file(), count, set(state.data["episodes"]),
                               state.next_number(), channel)
     else:
         topics = gather_topics(channel, state, count, live_trends, log)

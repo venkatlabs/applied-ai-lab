@@ -100,3 +100,7 @@ Workflow **shorts-upload**: give it episode ids, it approves them and uploads ea
 `YOUTUBE_CLIENT_ID`, `YOUTUBE_CLIENT_SECRET`, `YOUTUBE_REFRESH_TOKEN` (one-time setup: create a Google Cloud OAuth
 client, enable YouTube Data API v3, get a refresh token for scope `youtube.upload`). Leave `execute` off for a dry run.
 Until the API project passes YouTube's audit, uploads stay private and you press "Public" in Studio.
+
+## Second channel: Ishaan and Dadi (kids' Hindu philosophy for NRI families)
+
+Selected with the `channel` input on the shorts-studio and shorts-upload workflows (or `SHORTS_CHANNEL=ishaan` locally). It has its own `channel_ishaan.json`, its own idea bank `ideas/ideas_bank_ishaan.jsonl` (10 drafts, **not yet reviewed by a person**), and its own state under `channels/ishaan/` on `studio-data`, so spend caps are tracked separately (monthly cap 15, the Bubbles cap 30: keep them summing to your real limit). The channel is declared made-for-kids. Before the first render: review the scripts, create the channel, set its handle in `channel_ishaan.json`, and add Gemini credits.
