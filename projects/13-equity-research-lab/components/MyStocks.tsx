@@ -6,6 +6,7 @@ import { connectedHoldings } from '@/lib/connected-portfolio';
 import { readHoldings } from '@/lib/holdings';
 import { loadArchive } from '@/lib/archive';
 import { calendarDaysAgo } from '@/lib/outcome';
+import { providerPause } from '@/lib/provider-failure';
 import { usePortfolioPrivacy } from './PortfolioPrivacy';
 import { loadChecks, runChecks } from '@/lib/watchlist';
 import { loadFollowed, removeFollowed, saveFollowed } from '@/lib/followed';
@@ -65,6 +66,7 @@ export function MyStocks() {
 
   const rows = useMemo(() => buildStockRows({ owned, following, runs, prices, weights, hidePortfolio: !numbersVisible }), [owned, following, runs, prices, weights, numbersVisible]);
   const sum = useMemo(() => summarize(rows), [rows]);
+  const pause = useMemo(() => providerPause(runs), [runs]);
   const remaining = budget ? (budget.metered || !budget.reason ? budget.remaining : 0) : 0;
   const queue = useMemo(() => researchQueue(rows, remaining), [rows, remaining]);
 
@@ -102,7 +104,7 @@ export function MyStocks() {
         {runner.busy ? 'Researching…' : queue.length ? `Research ${queue.length} unresearched holding${queue.length === 1 ? '' : 's'}` : 'All holdings researched'}</button>
       <button className="action secondary" disabled={busy || !rows.some(r => r.outcome.verdict !== 'Not researched')} onClick={() => void updatePrices()}>Update prices (free)</button>
     </div>
-    {budget?.metered && <p className="muted">Research budget today: {budget.remaining} of {budget.cap} new reports left (resets 00:00 UTC). {budget.reason ? budget.reason : ''}</p>}
+    {pause ? <p className="warning" role="status">Paid research is paused: {pause.message} The daily count below does not mean a report can run until this is fixed.</p> : budget?.metered && <p className="muted">Research budget today: {budget.remaining} of {budget.cap} new reports left (resets 00:00 UTC). {budget.reason ? budget.reason : ''}</p>}
     <p role="status">{runner.progress || progress || runner.message || message}</p>
     {!loaded ? <p role="status">Loading your research…</p> : rows.length === 0
       ? <div className="panel"><h2>Start with your holdings</h2><p>Connect your accounts to bring in everything you own, or follow a ticker above.</p><div className="button-row"><Link className="action" href="/accounts">Connect accounts</Link><Link className="action secondary" href="/holdings">Import holdings</Link></div></div>
