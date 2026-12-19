@@ -6,6 +6,7 @@ import { connectedHoldings } from '@/lib/connected-portfolio';
 import { readHoldings } from '@/lib/holdings';
 import { loadArchive } from '@/lib/archive';
 import { calendarDaysAgo } from '@/lib/outcome';
+import { usePortfolioPrivacy } from './PortfolioPrivacy';
 import { loadChecks, runChecks } from '@/lib/watchlist';
 import { loadFollowed, removeFollowed, saveFollowed } from '@/lib/followed';
 import { buildStockRows, researchQueue, summarize, type StockRow } from '@/lib/stock-list';
@@ -19,6 +20,7 @@ const ago = (days: number | null) => days === null ? 'unknown date' : days === 0
 
 export function MyStocks() {
   const { snapshot } = usePortfolioSession();
+  const { visible: numbersVisible } = usePortfolioPrivacy();
   const [runs, setRuns] = useState<ResearchRun[]>([]);
   const [loaded, setLoaded] = useState(false);
   const [following, setFollowing] = useState<string[]>([]);
@@ -61,7 +63,7 @@ export function MyStocks() {
     } catch { setOwned([]); setWeights({}); }
   }, [snapshot]);
 
-  const rows = useMemo(() => buildStockRows({ owned, following, runs, prices, weights }), [owned, following, runs, prices, weights]);
+  const rows = useMemo(() => buildStockRows({ owned, following, runs, prices, weights, hidePortfolio: !numbersVisible }), [owned, following, runs, prices, weights, numbersVisible]);
   const sum = useMemo(() => summarize(rows), [rows]);
   const remaining = budget ? (budget.metered || !budget.reason ? budget.remaining : 0) : 0;
   const queue = useMemo(() => researchQueue(rows, remaining), [rows, remaining]);
