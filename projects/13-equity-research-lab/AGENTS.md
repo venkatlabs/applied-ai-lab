@@ -43,6 +43,13 @@ If Notion and `HANDOFF.md` conflict, the newer dated entry wins. A decision Venk
    - **Still needed:** any missing update, blocker, owner and next action. Never say everything is current when one of these is stale or unverified.
    Keep the report brief and never include private financial records or secrets.
 
+## Standing instruction from Venkat
+
+- Work independently. Do not ask Venkat to approve each step.
+- Keep scope small and incremental. Do not overscope.
+- Involve Venkat only for blockers: spending money, dashboard or account logins, and personal financial decisions.
+- Merge a PR yourself once `verify` passes.
+
 ## Invariants (don't break these)
 
 - No fabricated market data, prices, estimates or citations. Missing data stays visibly missing.
