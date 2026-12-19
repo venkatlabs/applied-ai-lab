@@ -76,4 +76,24 @@ describe("three-statement research model",()=>{
       revenueGrowth:[0,0,0],operatingMargin:[0.2,0.2,0.2],netWorkingCapitalPctRevenue:-1});
     expect(m.available).toBe(false);
   });
+  it("gives a loss-making year no tax refund in free cash flow, consistent with the tax row", () => {
+    const m = buildThreeStatementModel({ ...example,
+      starting: { ...example.starting, cash: 600, equity: 1100 },
+      revenueGrowth: [0.2, 0.2, 0.2], operatingMargin: [-0.1, 0, 0.25], capexPctRevenue: 0.06 });
+    if (!m.available) throw new Error(m.errors.join(", "));
+    const y1 = m.years[0];
+    expect(y1.operatingIncome).toBeCloseTo(-120, 6);
+    expect(y1.taxes).toBe(0);
+    // Revenue 1200: EBIT -120 + depreciation 60 - capex 72 - working-capital build 20 = -152 (a 25% refund would give -122).
+    expect(y1.freeCashFlowToFirm).toBeCloseTo(-152, 6);
+    expect(m.years[1].freeCashFlowToFirm).toBeCloseTo(0 + 0.05 * 1440 - 0.06 * 1440 - 0.1 * (1440 - 1200), 6);
+    // Profitable years still pay tax on operating income: 1728 * 25% margin = 432, tax 108.
+    expect(m.years[2].freeCashFlowToFirm).toBeCloseTo(432 * 0.75 + 0.05 * 1728 - 0.06 * 1728 - 0.1 * (1728 - 1440), 6);
+  });
+  it("withholds a value when the final forecast year is still loss-making instead of valuing a tax refund", () => {
+    const m = buildThreeStatementModel({ ...example,
+      starting: { ...example.starting, cash: 600, equity: 1100 },
+      operatingMargin: [-0.1, -0.05, -0.02] });
+    expect(m.available).toBe(false);
+  });
 });
