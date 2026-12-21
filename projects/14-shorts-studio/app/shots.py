@@ -39,12 +39,15 @@ def normalize_episode(channel, episode):
             delivery = shot.get("delivery", "spoken")
             if delivery not in DELIVERIES:
                 raise ShotError(f"{episode.get('id')}: shot {number} delivery must be one of {DELIVERIES}")
-            shots.append({
+            entry = {
                 "scenario": shot["scenario"],
                 "dialogue": _lines(shot.get("dialogue")),
                 "delivery": delivery,
                 "seconds": snap_seconds(shot.get("seconds", maximum), maximum),
-            })
+            }
+            if shot.get("scene") == "new":  # a different place/time: do not tell Veo to continue the last shot
+                entry["scene"] = "new"
+            shots.append(entry)
     else:
         shots = [{
             "scenario": episode["scenario"],

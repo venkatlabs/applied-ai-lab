@@ -24,7 +24,9 @@
       "#Hinduism"
     ],
     "style": "warm stylized 3D animated children's film look, soft lighting, expressive faces, gentle comedic tone, clearly not photorealistic",
-    "narrator_voice": "a warm, gentle grandmother's voice speaking English with soft Hindi words"
+    "narrator_voice": "a warm, gentle grandmother's voice speaking English with soft Hindi words",
+    "transition_seconds": 0.25,
+    "transition_style": "fade"
   },
   "limits": {
     "title_max_chars": 50,

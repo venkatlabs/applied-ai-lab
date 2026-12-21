@@ -45,7 +45,9 @@ def info_shots(info):
 def finish_clip(state, out, ep_id, channel, log=print):
     """Raw clips exist -> trim, caption, join -> review queue. Safe to repeat (reprocess)."""
     info = state.data["episodes"][ep_id]
-    finish_episode(Path(out) / ep_id, info_shots(info), tuple(channel["limits"]["output_size"]), log)
+    series = channel["series"]
+    finish_episode(Path(out) / ep_id, info_shots(info), tuple(channel["limits"]["output_size"]), log,
+                   transition=float(series.get("transition_seconds", 0)), style=series.get("transition_style", "fade"))
     order = ["planned", "rendered", "captioned", "pending_review"]
     if info["status"] in order[:-1]:  # advance from wherever it is; later statuses (approved...) are left alone
         for status in order[order.index(info["status"]) + 1:]:
