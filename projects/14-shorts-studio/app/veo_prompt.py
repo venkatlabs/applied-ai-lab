@@ -35,7 +35,9 @@ def build_shot_prompt(channel, episode, index):
     series = channel["series"]
     shot = episode["shots"][index]
     scene = shot["scenario"]
-    if index:
+    if index and shot.get("scene") == "new":
+        scene = f"A new scene in a different place, same character and same outfit. {scene}"
+    elif index:
         scene = f"Continuing directly from the previous shot, same place, lighting and outfit. {scene}"
     parts = [
         f"Character: {series['character']['block']}",

@@ -77,19 +77,44 @@ def prepare_shot(raw, out, dialogue, size, log=print, words=None):
     return {"path": out, "duration": duration, "cues": shifted, "timing": timing}
 
 
-def assemble(folder, shots, output="final.mp4"):
-    """Join prepared shots, write captions on one timeline and burn them in."""
+TRANSITION_STYLES = {"fade", "fadeblack", "dissolve", "wipeleft", "slideleft", "circleopen"}
+
+
+def assemble(folder, shots, output="final.mp4", transition=0.0, style="fade"):
+    """Join prepared shots, write captions on one timeline and burn them in.
+
+    transition > 0 overlaps neighbouring shots by that many seconds with a video transition and an audio crossfade
+    (the caption timeline shrinks by the same overlap at every join); 0 is a plain hard cut.
+    """
     folder = Path(folder)
+    if style not in TRANSITION_STYLES:
+        raise ValueError(f"Unknown transition style '{style}'. Use one of {sorted(TRANSITION_STYLES)}.")
+    overlap = transition if len(shots) > 1 else 0.0
+    if overlap and any(s["duration"] <= 2 * overlap + 0.1 for s in shots):
+        raise ValueError("A shot is too short for the requested transition.")
     cues, offset = [], 0.0
     for shot in shots:
         cues += [(a + offset, b + offset, t) for a, b, t in shot["cues"]]
-        offset += shot["duration"]
+        offset += shot["duration"] - overlap
     (folder / "captions.srt").write_text(to_srt(cues))
     (folder / "captions.ass").write_text(to_ass(cues))
     (folder / "shots.txt").write_text("".join(f"file '{Path(s['path']).name}'\n" for s in shots))
-    run_ffmpeg(["-f", "concat", "-safe", "0", "-i", "shots.txt", "-vf", "ass=captions.ass",
-                "-c:v", "libx264", "-preset", "veryfast", "-crf", "20", "-pix_fmt", "yuv420p",
-                "-c:a", "aac", "-movflags", "+faststart", output], cwd=folder)
+    encode = ["-c:v", "libx264", "-preset", "veryfast", "-crf", "20", "-pix_fmt", "yuv420p",
+              "-c:a", "aac", "-movflags", "+faststart", output]
+    if not overlap:
+        run_ffmpeg(["-f", "concat", "-safe", "0", "-i", "shots.txt", "-vf", "ass=captions.ass", *encode], cwd=folder)
+        return folder / output
+    inputs, filters, label, joined = [], [], "[0:v]", 0.0
+    for number, shot in enumerate(shots):
+        inputs += ["-i", Path(shot["path"]).name]
+    audio = "[0:a]"
+    for number in range(1, len(shots)):
+        joined += shots[number - 1]["duration"] - overlap
+        filters.append(f"{label}[{number}:v]xfade=transition={style}:duration={overlap}:offset={joined:.3f}[v{number}]")
+        filters.append(f"{audio}[{number}:a]acrossfade=d={overlap}[a{number}]")
+        label, audio = f"[v{number}]", f"[a{number}]"
+    filters.append(f"{label}ass=captions.ass[vout]")
+    run_ffmpeg([*inputs, "-filter_complex", ";".join(filters), "-map", "[vout]", "-map", audio, *encode], cwd=folder)
     return folder / output
 
 
@@ -102,7 +127,7 @@ def raw_clip_path(folder, number, shot_count):
     return folder / "raw.mp4"
 
 
-def finish_episode(folder, shots, size, log=print):
+def finish_episode(folder, shots, size, log=print, transition=0.0, style="fade"):
     """Every shot's raw clip -> one captioned final.mp4. `shots` = [{'dialogue': [...]}...]."""
     folder = Path(folder)
     prepared = []
@@ -111,4 +136,4 @@ def finish_episode(folder, shots, size, log=print):
         if not raw.exists():
             raise FileNotFoundError(f"{raw} is missing; render that shot first.")
         prepared.append(prepare_shot(raw, folder / f"shot_{number}.mp4", shot.get("dialogue", []), size, log))
-    return assemble(folder, prepared)
+    return assemble(folder, prepared, transition=transition, style=style)

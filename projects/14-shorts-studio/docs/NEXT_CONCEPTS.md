@@ -97,3 +97,12 @@ Goal: test jokes cheaply. The funniest line is the first line; each is one deadp
 - Shot 2 (voiceover, 8 s): "Because a little light removes a lot of darkness. Be your own small light, beta."
 - Shot 3 (spoken, 6 s): "Small light. Big difference."
 
+
+## Update: richer Ishaan test episode (i01, "Karma is an echo")
+
+Per feedback the first Ishaan script is now a 4-shot, 32 s story (about $4.80 at $0.15/s) with more dialogue, a change of place between shots (park bench, kitchen, school path, playground bench; `"scene": "new"` stops the prompt from telling Veo to continue the previous place) and a 0.25 s video dissolve plus audio crossfade at each join (`transition_seconds` / `transition_style` in `channel_ishaan.json`; the Bubbles channel stays on hard cuts). The other nine Ishaan scripts are still the short 3-shot versions and will get the same treatment if the test works.
+
+1. (spoken) "That truck is so cool. Nobody is looking. My tummy feels funny."
+2. (Dadi, voice-over) "Beta, karma is an echo. Whatever you send out, the world sends back. Send kindness, get kindness."
+3. (spoken) "So I am taking it back. And saying sorry. Echo, here I come!"
+4. (spoken) "Dadi was right. I said sorry, and Aryan said thank you. Kindness echoes!"

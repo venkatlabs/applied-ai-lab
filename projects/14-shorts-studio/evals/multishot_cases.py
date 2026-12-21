@@ -258,3 +258,31 @@ def run(case, channel):
             os.environ.pop("SHORTS_CHANNEL", None)
         else:
             os.environ["SHORTS_CHANNEL"] = before
+
+    # transitions: shots overlap by the transition, audio is crossfaded, captions follow the shorter timeline
+    if shutil.which("ffmpeg"):
+        from app.media import assemble
+        with tempfile.TemporaryDirectory() as tmp:
+            folder = Path(tmp)
+            for n, colour in ((1, "red"), (2, "blue"), (3, "green")):
+                subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-f", "lavfi", "-i", f"color=c={colour}:s=720x1280:d=4:r=24",
+                                "-f", "lavfi", "-i", "sine=frequency=440:duration=4:sample_rate=48000",
+                                "-c:v", "libx264", "-pix_fmt", "yuv420p", "-c:a", "aac", "-ac", "2", str(folder / f"shot_{n}.mp4")], check=True)
+            shots = [{"path": folder / f"shot_{n}.mp4", "duration": 4.0, "cues": [(1.0, 2.0, f"line {n}")]} for n in (1, 2, 3)]
+            out = assemble(folder, shots, transition=0.25, style="fade")
+            case("a transition overlaps shots by its length (3 x 4 s with 0.25 s joins = 11.5 s)",
+                 abs(ffprobe_duration(out) - 11.5) < 0.2, ffprobe_duration(out))
+            srt = (folder / "captions.srt").read_text()
+            case("captions follow the shortened timeline (third line starts at 2 x 3.75 + 1.0 s)",
+                 "00:00:08,500" in srt, srt)
+            audio = subprocess.run(["ffprobe", "-v", "error", "-select_streams", "a", "-show_entries", "stream=codec_name",
+                                    "-of", "csv=p=0", str(out)], capture_output=True, text=True).stdout.strip()
+            case("the joined video keeps its audio track", audio == "aac", audio)
+            plain = assemble(folder, shots)
+            case("no transition is still a hard cut (12 s)", abs(ffprobe_duration(plain) - 12.0) < 0.2, ffprobe_duration(plain))
+            try:
+                assemble(folder, shots, transition=0.25, style="spin")
+                bad_style = False
+            except ValueError:
+                bad_style = True
+            case("an unknown transition style is rejected", bad_style)
