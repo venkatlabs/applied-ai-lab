@@ -24,7 +24,7 @@
 
 1. `GEMINI_API_KEY` from Google AI Studio, with billing on.
 2. Set `veo.price_per_second_usd` in `channel.json` from Google's current Veo price page. **Rendering refuses to run while it is blank**, and `veo.max_budget_usd_per_run` stops a cycle at your cap.
-3. `pip install google-genai` (Veo) and, for uploads, `pip install google-api-python-client google-auth-oauthlib` plus a YouTube OAuth client (`YOUTUBE_CLIENT_SECRETS`).
+3. `pip install "google-genai>=1.0,<2"` (Veo; 3.x rejects generate_videos with an API key) and, for uploads, `pip install google-api-python-client google-auth-oauthlib` plus a YouTube OAuth client (`YOUTUBE_CLIENT_SECRETS`).
 4. Optional: `ANTHROPIC_API_KEY` for better ideas and titles.
 
 ## Weekly loop
