@@ -245,7 +245,7 @@ def run(case, channel):
             used.add(plan["copy"]["title"])
             if not plan["report"]["ready"]:
                 bad.append(ep["id"])
-        case("all Ishaan bank episodes pass lint with its own channel", len(eps) == 10 and not bad, (len(eps), bad))
+        case("all Ishaan bank episodes pass lint with its own channel", len(eps) == 11 and not bad, (len(eps), bad))
         os.environ["SHORTS_CHANNEL"] = "bad name!"
         try:
             config.channel_name()
