@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
-import { buildStockRows, concentrationAction, researchQueue, sinceCall, summarize } from "../lib/stock-list";
+import { buildStockRows, concentrationAction, hiddenOwnedAction, researchQueue, sinceCall, summarize } from "../lib/stock-list";
 import { researchOutcome } from "../lib/outcome";
 import { factorKeys } from "../lib/investment";
 import type { ResearchRun } from "../lib/types";
@@ -141,5 +141,25 @@ describe("concentration and the owned-position text", () => {
     const r = buildStockRows({ owned: [], following: ["AMZ"], now, weights: { AMZ: 0.64 }, runs: [run("AMZ", "Strong")] });
     expect(r[0].weight).toBeUndefined();
     expect(r[0].ownedAction).toBe(r[0].outcome.ownedAction);
+  });
+});
+
+describe("portfolio numbers hidden", () => {
+  it("never shows a weight, a percentage or a concentration claim for an owned stock while hidden", () => {
+    const rows = buildStockRows({ owned: ["AMZ"], following: [], now, weights: { AMZ: 0.64 }, hidePortfolio: true, runs: [run("AMZ", "Strong")] });
+    const amz = rows[0];
+    expect(amz.weight).toBeUndefined();
+    expect(amz.ownedAction).toBe(hiddenOwnedAction(amz.outcome));
+    expect(amz.ownedAction).not.toMatch(/%|×|twice|single-stock/);
+    expect(amz.ownedAction).toContain("Your position size is hidden");
+  });
+  it("keeps the verdict visible while hidden and does not reveal weight through row priority", () => {
+    const hidden = buildStockRows({ owned: ["AMZ", "SML"], following: [], now, weights: { AMZ: 0.64, SML: 0.04 }, hidePortfolio: true, runs: [run("AMZ", "Strong"), run("SML", "Strong")] });
+    expect(hidden.every(r => r.weight === undefined && r.priority !== 1)).toBe(true);
+    expect(hidden.find(r => r.symbol === "AMZ")!.ownedAction).toContain("The research verdict is");
+  });
+  it("restores the concentration wording as soon as numbers are shown", () => {
+    const shown = buildStockRows({ owned: ["AMZ"], following: [], now, weights: { AMZ: 0.64 }, hidePortfolio: false, runs: [run("AMZ", "Strong")] });
+    expect(shown[0].ownedAction).toContain("64% of your portfolio");
   });
 });

@@ -54,3 +54,23 @@ describe("releaseUsage", () => {
     const n = store(null); await releaseUsage(n, "research", "2026-10-24"); expect(n.value).toBeNull();
   });
 });
+
+import { providerPause } from "../lib/provider-failure";
+describe("provider pause", () => {
+  const now = new Date("2026-12-19T12:00:00Z");
+  const run = (id: string, at: string, notes: string[], over: object = {}) => ({ id, ticker: "NVDA", analyzedAt: at, dataMode: "live", notes, ...over }) as never;
+  const quota = ["Provider note: HTTP 429 insufficient_quota: You exceeded your current quota"];
+  it("pauses paid research when the newest recent run failed on quota", () => {
+    expect(providerPause([run("a", "2026-12-19T10:00:00Z", quota)], now)?.kind).toBe("quota");
+  });
+  it("is cleared by a newer run that did not fail", () => {
+    expect(providerPause([run("a", "2026-12-19T10:00:00Z", quota), run("b", "2026-12-19T11:00:00Z", ["ok"], { investmentCase: {} })], now)).toBeNull();
+  });
+  it("ignores failures older than a day and demo runs", () => {
+    expect(providerPause([run("a", "2026-12-17T10:00:00Z", quota)], now)).toBeNull();
+    expect(providerPause([run("a", "2026-12-19T10:00:00Z", quota, { dataMode: "demo" })], now)).toBeNull();
+  });
+  it("does not pause for rate limits, which retry", () => {
+    expect(providerPause([run("a", "2026-12-19T10:00:00Z", ["Provider note: HTTP 429 rate limit"])], now)).toBeNull();
+  });
+});

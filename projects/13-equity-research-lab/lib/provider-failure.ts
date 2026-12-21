@@ -18,3 +18,17 @@ export function providerFailure(run: ResearchRun): ProviderFailure | null {
   if (!run.investmentCase && /synthesis failed|did not complete|stopped before ai synthesis/i.test(joined)) return { kind: "other", message: aiNote ? clean(aiNote) : "The analysis did not finish." };
   return null;
 }
+
+/**
+ * Whether paid research is paused for the viewer: the newest live report from the last day failed on the key or quota.
+ * A later successful or unrelated run clears the pause. Reads the saved runs only; no provider call.
+ */
+export function providerPause(runs: ResearchRun[], now: Date = new Date()): ProviderFailure | null {
+  const dayAgo = now.getTime() - 86400000;
+  const newest = runs
+    .filter(r => r.dataMode !== "demo" && Date.parse(r.analyzedAt) >= dayAgo)
+    .sort((a, b) => b.analyzedAt.localeCompare(a.analyzedAt))[0];
+  if (!newest) return null;
+  const failure = providerFailure(newest);
+  return failure && (failure.kind === "auth" || failure.kind === "quota") ? failure : null;
+}

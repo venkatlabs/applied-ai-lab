@@ -31,6 +31,12 @@ export function sinceCall(run: ResearchRun | undefined, outcome: Outcome, latest
 }
 
 /** Over the single-stock limit, whatever the verdict says. Matches the morning brief and the holdings advice. */
+/** Owned-card text while portfolio numbers are hidden: no weight, no concentration claim, no keep/trim wording. */
+export function hiddenOwnedAction(o: Outcome): string {
+  const verdict = o.verdict === "Not researched" ? "" : `The research verdict is ${o.verdict.toLowerCase()}. `;
+  return `${verdict}Your position size is hidden. Choose Show numbers to check it against your concentration limit.`;
+}
+
 export function concentrationAction(weight: number | undefined, o: Outcome, limit: number = DEFAULT_LIMITS.singleStock): string {
   if (weight == null || !(weight > limit)) return o.ownedAction;
   const pct = `${Math.round(weight * 100)}%`, lim = `${Math.round(limit * 100)}%`;
@@ -53,7 +59,7 @@ function priority(owned: boolean, following: boolean, o: Outcome, weight?: numbe
   return owned ? 4 : 6;
 }
 
-export function buildStockRows(input: { owned: string[]; following: string[]; runs: ResearchRun[]; prices?: Record<string, Price>; weights?: Record<string, number>; now?: Date }): StockRow[] {
+export function buildStockRows(input: { owned: string[]; following: string[]; runs: ResearchRun[]; prices?: Record<string, Price>; weights?: Record<string, number>; hidePortfolio?: boolean; now?: Date }): StockRow[] {
   const now = input.now ?? new Date();
   const latest = latestByTicker(input.runs);
   const counts = new Map<string, number>();
@@ -65,10 +71,10 @@ export function buildStockRows(input: { owned: string[]; following: string[]; ru
   const rows = [...symbols].map((symbol): StockRow => {
     const report = latest.get(symbol), outcome = researchOutcome(report, now);
     const isOwned = owned.has(symbol), isFollowing = following.has(symbol);
-    const weight = isOwned ? input.weights?.[symbol] : undefined;
+    const weight = isOwned && !input.hidePortfolio ? input.weights?.[symbol] : undefined;
     return {
       symbol, companyName: report?.companyName ?? symbol, owned: isOwned, following: isFollowing, outcome, report, reportCount: counts.get(symbol) ?? 0,
-      sinceCall: sinceCall(report, outcome, input.prices?.[symbol]), hurdle: hurdleView(report, input.prices?.[symbol]), weight, ownedAction: concentrationAction(weight, outcome), priority: priority(isOwned, isFollowing, outcome, weight),
+      sinceCall: sinceCall(report, outcome, input.prices?.[symbol]), hurdle: hurdleView(report, input.prices?.[symbol]), weight, ownedAction: isOwned && input.hidePortfolio ? hiddenOwnedAction(outcome) : concentrationAction(weight, outcome), priority: priority(isOwned, isFollowing, outcome, weight),
       action: !report || outcome.verdict === "Not researched" ? "Research" : outcome.needsRefresh ? "Refresh" : "Open",
     };
   });
