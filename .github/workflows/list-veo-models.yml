@@ -16,7 +16,7 @@ jobs:
         with:
           python-version: "3.12"
       - run: pip install "google-genai>=1.0,<2"
-      - name: List models that support video generation
+      - name: List all models (VIDEO marks Veo / predictLongRunning)
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
         run: |
@@ -25,6 +25,6 @@ jobs:
           client = genai.Client()
           for m in client.models.list():
               actions = list(getattr(m, "supported_actions", None) or [])
-              if "predictLongRunning" in actions or "veo" in (m.name or "").lower():
-                  print(m.name, actions)
+              mark = "VIDEO" if ("predictLongRunning" in actions or "veo" in (m.name or "").lower()) else "-"
+              print(mark, m.name, actions)
           PY
