@@ -286,3 +286,43 @@ def run(case, channel):
             except ValueError:
                 bad_style = True
             case("an unknown transition style is rejected", bad_style)
+
+    # Omni Flash provider (no network): selection by model id, duration rounding, request shape, decoding
+    import base64
+    import types
+    from app.video_providers import OmniProvider, VeoProvider, get_video_provider, omni_duration
+    case("omni durations round up to whole seconds and clamp to 3-15 s",
+         [omni_duration(s) for s in (1, 3, 7.2, 8, 20)] == ["3s", "3s", "8s", "8s", "15s"],
+         [omni_duration(s) for s in (1, 3, 7.2, 8, 20)])
+    case("an omni model id selects the Omni provider, a veo id still selects Veo",
+         isinstance(get_video_provider("veo", {"veo": {"model": "gemini-omni-1.2-flash"}}), OmniProvider)
+         and isinstance(get_video_provider("veo", {"veo": {"model": "veo-3.1-fast-generate-preview"}}), VeoProvider))
+    calls = {}
+
+    class FakeInteractions:
+        def create(self, **kwargs):
+            calls.update(kwargs)
+            return types.SimpleNamespace(output_video=types.SimpleNamespace(data=base64.b64encode(b"VIDEO").decode()))
+
+    class FakeGenai:
+        class Client:
+            interactions = FakeInteractions()
+
+    import sys as _sys
+    saved = (_sys.modules.get("google"), _sys.modules.get("google.genai"))
+    google_pkg = types.ModuleType("google")
+    google_pkg.genai = FakeGenai
+    _sys.modules["google"], _sys.modules["google.genai"] = google_pkg, FakeGenai
+    os.environ.setdefault("GEMINI_API_KEY", "test")
+    try:
+        with tempfile.TemporaryDirectory() as tmp:
+            target = OmniProvider(model="gemini-omni-1.2-flash").generate(tmp, "a prompt", 8, "raw_1.mp4")
+            case("omni writes the decoded video and asks for 9:16, 720p and the clip length",
+                 target.read_bytes() == b"VIDEO" and calls["response_format"] == {"type": "video", "aspect_ratio": "9:16",
+                 "resolution": "720p", "duration": "8s"} and calls["model"] == "gemini-omni-1.2-flash", calls)
+    finally:
+        for name, module in (("google", saved[0]), ("google.genai", saved[1])):
+            if module is None:
+                _sys.modules.pop(name, None)
+            else:
+                _sys.modules[name] = module
