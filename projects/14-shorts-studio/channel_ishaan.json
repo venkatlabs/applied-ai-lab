@@ -51,9 +51,10 @@
     "ai_generated": true
   },
   "veo": {
-    "model": "veo-3.1-fast-generate-preview",
-    "price_per_second_usd": 0.15,
-    "price_note": "Conservative estimate from third-party sources (Fast ~$0.10-0.15/s, Standard ~$0.40/s). Verify on Google's Gemini API pricing page and edit. Per-channel cap: this channel's state is separate; keep the two monthly caps summing to your real limit.",
+    "model": "gemini-omni-1.2-flash",
+    "resolution": "720p",
+    "price_per_second_usd": 0.07,
+    "price_note": "Google's Omni page: video output $12 per 1M tokens at 5,792 tokens per second of 720p, about $0.07/s. Veo 3.1 previews are shut down; to go back set model to a Veo ID. Per-channel cap: this channel's state is separate; keep the two monthly caps summing to your real limit.",
     "max_budget_usd_per_run": 5.0,
     "max_budget_usd_per_month": 15.0
   },

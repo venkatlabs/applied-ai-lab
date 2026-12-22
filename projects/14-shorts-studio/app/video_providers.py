@@ -6,6 +6,7 @@ veo:    call the Gemini API (google-genai SDK). Spends real money per second of
         UNVERIFIED against a live key: written from the SDK's documented
         generate_videos / operations.get / files.download flow.
 """
+import base64
 import os
 import time
 from pathlib import Path
@@ -60,7 +61,52 @@ class VeoProvider:
         return target
 
 
+def omni_duration(seconds):
+    """Omni Flash takes whole seconds from 3 to 15 (Google's Omni guide); round up and clamp."""
+    return f"{min(15, max(3, int(-(-seconds // 1))))}s"
+
+
+class OmniProvider:
+    """Gemini Omni Flash via the Interactions API (google-genai 1.x, plain API key).
+
+    Source: Google's Omni guide (aistudio.google.com/docs/omni). The video comes back base64-encoded
+    in interaction.output_video.data. Price is about $0.07/s at 720p (docs: 5,792 output tokens per
+    second at $12 per 1M tokens); set veo.price_per_second_usd in the channel file.
+    """
+    name = "omni"
+
+    def __init__(self, model=None, resolution="720p"):
+        self.model = os.getenv("VEO_MODEL") or model or "gemini-omni-1.2-flash"
+        self.resolution = resolution
+
+    def generate(self, folder, prompt, seconds, filename="raw.mp4"):
+        try:
+            from google import genai
+        except ImportError as error:
+            raise VideoProviderError("pip install google-genai to use the omni provider.") from error
+        if not os.getenv("GEMINI_API_KEY"):
+            raise VideoProviderError("GEMINI_API_KEY is not set.")
+        client = genai.Client()
+        interaction = client.interactions.create(
+            model=self.model,
+            input=prompt,
+            response_format={"type": "video", "aspect_ratio": "9:16",
+                             "resolution": self.resolution, "duration": omni_duration(seconds)},
+        )
+        video = getattr(interaction, "output_video", None)
+        data = getattr(video, "data", None)
+        if not data:
+            raise VideoProviderError("Omni returned no video (possibly blocked by safety filters).")
+        target = Path(folder) / filename
+        target.write_bytes(base64.b64decode(data))
+        return target
+
+
 def get_video_provider(name, channel=None):
     if name == "veo":
-        return VeoProvider(model=((channel or {}).get("veo") or {}).get("model"))
+        veo = (channel or {}).get("veo") or {}
+        model = veo.get("model")
+        if "omni" in (os.getenv("VEO_MODEL") or model or "").lower():
+            return OmniProvider(model=model, resolution=veo.get("resolution", "720p"))
+        return VeoProvider(model=model)
     return ManualProvider()

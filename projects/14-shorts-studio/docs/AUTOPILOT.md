@@ -25,6 +25,7 @@
 1. `GEMINI_API_KEY` from Google AI Studio, with billing on.
 2. Set `veo.price_per_second_usd` in `channel.json` from Google's current Veo price page. **Rendering refuses to run while it is blank**, and `veo.max_budget_usd_per_run` stops a cycle at your cap.
 3. `pip install "google-genai>=1.0,<2"` (Veo; 3.x rejects generate_videos with an API key) and, for uploads, `pip install google-api-python-client google-auth-oauthlib` plus a YouTube OAuth client (`YOUTUBE_CLIENT_SECRETS`).
+3a. Model: a `veo.model` containing `omni` (e.g. `gemini-omni-1.2-flash`, the Ishaan default) renders through the Gemini Omni Flash Interactions API at about $0.07/s (720p, 3-15 s, 9:16); any other id uses the Veo `generate_videos` path. Veo 3.1 previews are shut down on the Gemini API. Source: Google's Omni guide (aistudio.google.com/docs/omni). Unverified against a live render.
 4. Optional: `ANTHROPIC_API_KEY` for better ideas and titles.
 
 ## Weekly loop
