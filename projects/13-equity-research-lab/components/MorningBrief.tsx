@@ -1,7 +1,7 @@
 'use client';
 import React, { useEffect, useState } from 'react';
 import Link from 'next/link';
-import { PrivatePortfolio } from './PortfolioPrivacy';
+import { PrivatePortfolio, usePortfolioPrivacy } from './PortfolioPrivacy';
 import type { Brief, BriefItem } from '@/lib/morning';
 
 const cls = (v: string | null) => v === 'Buy / Add' ? 'v-buy' : v === 'Hold' ? 'v-hold' : v === 'Trim' ? 'v-trim' : v === 'Sell / Avoid' ? 'v-sell' : 'v-none';
@@ -10,6 +10,7 @@ const hide = <p className="muted">Portfolio percentages are hidden. Choose Show 
 
 /** What was prepared overnight: fresh reports on the most concentrated holdings plus new names from other industries. */
 export function MorningBrief() {
+  const { visible: numbersVisible } = usePortfolioPrivacy();
   const [brief, setBrief] = useState<Brief | null | undefined>(undefined);
   useEffect(() => {
     let active = true;
@@ -54,9 +55,9 @@ export function MorningBrief() {
   const concentrated = brief.items.filter(i => i.role === 'concentrated'), discovery = brief.items.filter(i => i.role === 'discovery'), watch = brief.items.filter(i => i.role === 'exit-watch');
   return <section className="panel morning" aria-labelledby="morning-heading">
     <p className="eyebrow">MORNING BRIEF · PREPARED {when(brief.generatedAt).toUpperCase()}</p>
-    <h2 id="morning-heading">{brief.summary}</h2>
+    <h2 id="morning-heading">{numbersVisible ? brief.summary : 'Your morning brief'}</h2>
     {stale && <p className="warning">This brief is from {brief.day}. Today&apos;s has not been prepared; check Watch → Job health.</p>}
-    {brief.notes.length > 0 && <ul>{brief.notes.map((n, i) => <li key={i} className="muted">{n}</li>)}</ul>}
+    {numbersVisible && brief.notes.length > 0 && <ul>{brief.notes.map((n, i) => <li key={i} className="muted">{n}</li>)}</ul>}
     <PrivatePortfolio placeholder={hide}>
       {brief.concentration && <div className="brief-concentration">
         {brief.concentration.flags.map((f, i) => <p key={i} className="warning">{f}</p>)}
