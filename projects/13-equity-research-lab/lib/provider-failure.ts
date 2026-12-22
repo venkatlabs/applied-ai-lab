@@ -11,7 +11,7 @@ const clean = (text: string) => {
 export function providerFailure(run: ResearchRun): ProviderFailure | null {
   const notes = run.notes ?? [];
   const joined = notes.join(" ");
-  const aiNote = notes.find(n => /openai|api key|http \d{3}/i.test(n) && !/tipranks|analyst identities/i.test(n));
+  const aiNote = notes.find(n => /openai|api key|http \d{3}/i.test(n) && !/tipranks|analyst identities|fmp|quote failed|consensus|sec /i.test(n));
   if (/expired_secret_key|invalid_api_key|incorrect api key|http 401|api key (has )?(expired|is invalid)/i.test(joined)) return { kind: "auth", message: `OpenAI rejected the API key: ${aiNote ? clean(aiNote) : "it is invalid or expired"}. Create a new key and update OPENAI_API_KEY.` };
   if (/insufficient_quota|exceeded your current quota|billing|http 402/i.test(joined)) return { kind: "quota", message: `OpenAI reports no remaining credit or quota: ${aiNote ? clean(aiNote) : "check billing"}.` };
   if (/http 429|rate limit/i.test(joined)) return { kind: "rate", message: `OpenAI is rate limiting requests: ${aiNote ? clean(aiNote) : "try again shortly"}.` };
