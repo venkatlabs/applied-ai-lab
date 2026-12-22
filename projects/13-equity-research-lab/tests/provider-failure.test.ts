@@ -74,3 +74,13 @@ describe("provider pause", () => {
     expect(providerPause([run("a", "2026-12-19T10:00:00Z", ["Provider note: HTTP 429 rate limit"])], now)).toBeNull();
   });
 });
+
+describe("provider note attribution", () => {
+  it("quotes the OpenAI note, not an FMP 402 note that shares the same notes list", () => {
+    const run = { notes: ["Data coverage note: FMP quote failed: HTTP 402: access or subscription restriction", "Provider note: HTTP 429 insufficient_quota: You exceeded your current quota"] } as never;
+    const f = providerFailure(run);
+    expect(f?.kind).toBe("quota");
+    expect(f?.message).not.toMatch(/FMP|402/);
+    expect(f?.message).toMatch(/exceeded your current quota/);
+  });
+});
