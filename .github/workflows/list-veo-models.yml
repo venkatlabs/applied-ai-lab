@@ -1,0 +1,30 @@
+name: list-veo-models
+
+# Free, read-only: lists the Veo/video models the GEMINI_API_KEY can use. Spends nothing.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  list:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install "google-genai>=1.0,<2"
+      - name: List models that support video generation
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+        run: |
+          python - <<'PY'
+          from google import genai
+          client = genai.Client()
+          for m in client.models.list():
+              actions = list(getattr(m, "supported_actions", None) or [])
+              if "predictLongRunning" in actions or "veo" in (m.name or "").lower():
+                  print(m.name, actions)
+          PY
