@@ -319,10 +319,18 @@ def run(case, channel):
             target = OmniProvider(model="gemini-omni-1.2-flash").generate(tmp, "a prompt", 8, "raw_1.mp4")
             case("omni writes the decoded video and asks for 9:16, 720p and the clip length",
                  target.read_bytes() == b"VIDEO" and calls["response_format"] == {"type": "video", "aspect_ratio": "9:16",
-                 "resolution": "720p", "duration": "8s"} and calls["model"] == "gemini-omni-1.2-flash", calls)
+                 "resolution": "720p", "duration": "8s", "delivery": "inline"} and calls["model"] == "gemini-omni-1.2-flash", calls)
     finally:
         for name, module in (("google", saved[0]), ("google.genai", saved[1])):
             if module is None:
                 _sys.modules.pop(name, None)
             else:
                 _sys.modules[name] = module
+    try:  # offline schema check against the real SDK when google-genai >=2 is installed
+        from google.genai._gaos.types.interactions import VideoResponseFormat
+        VideoResponseFormat.model_validate(calls["response_format"])
+        case("omni response_format validates against the google-genai 2.x VideoResponseFormat schema", True)
+    except ImportError:
+        pass
+    except Exception as error:
+        case("omni response_format validates against the google-genai 2.x VideoResponseFormat schema", False, repr(error))

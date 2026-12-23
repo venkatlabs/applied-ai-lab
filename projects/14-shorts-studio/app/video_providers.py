@@ -67,7 +67,7 @@ def omni_duration(seconds):
 
 
 class OmniProvider:
-    """Gemini Omni Flash via the Interactions API (google-genai 1.x, plain API key).
+    """Gemini Omni Flash via the Interactions API (google-genai >=2.0, plain API key; the API rejects the 1.x schema).
 
     Source: Google's Omni guide (aistudio.google.com/docs/omni). The video comes back base64-encoded
     in interaction.output_video.data. Price is about $0.07/s at 720p (docs: 5,792 output tokens per
@@ -91,7 +91,8 @@ class OmniProvider:
             model=self.model,
             input=prompt,
             response_format={"type": "video", "aspect_ratio": "9:16",
-                             "resolution": self.resolution, "duration": omni_duration(seconds)},
+                             "resolution": self.resolution, "duration": omni_duration(seconds),
+                             "delivery": "inline"},
         )
         video = getattr(interaction, "output_video", None)
         data = getattr(video, "data", None)
