@@ -6,8 +6,6 @@ Episodes without `speaker` shots (the older single-voice format) only get the ch
 """
 import re
 
-from .scoring import words
-
 
 def _mentions(text, name):
     return re.search(rf"\b{re.escape(name)}\b", text, re.I) is not None
@@ -32,6 +30,9 @@ def story_problems(channel, episode):
                     problems.append(f"shot {number}: {name} is not in series.character or series.cast")
             if lead not in shot["present"]:
                 problems.append(f"shot {number}: {lead} must be on screen in every shot")
+            for name in cast - {lead}:  # anyone the scene shows needs their look in that shot's prompt
+                if name not in shot["present"] and _mentions(shot["scenario"], name):
+                    problems.append(f"shot {number}: {name} is in the scene but not in `present`, so the prompt has no description of them")
             if len(shot["dialogue"]) > 1:
                 problems.append(f"shot {number}: more than one line; one speaker per shot")
 

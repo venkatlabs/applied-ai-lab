@@ -50,7 +50,6 @@ def _ensemble_prompt(channel, episode, index):
     speaker, present = shot["speaker"], shot["present"]
     if speaker not in present:
         present = [speaker, *present]
-    lead = series["character"]["name"]
     parts = [f"Character: {cast_member(channel, name)[0]}" for name in present]
     if episode.get("setting"):
         parts.append(f"Setting (the same place in every shot of this story): {episode['setting']}")

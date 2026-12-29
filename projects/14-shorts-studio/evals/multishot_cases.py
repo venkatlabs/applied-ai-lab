@@ -100,6 +100,22 @@ def run(case, channel):
     kp = build_episode_prompts(ichan, karma)
     case("karma: Aryan is on screen before the shot that names him",
          "Aryan" in kp[0] and "Aryan" in kp[1] and '"That is Aryan' in kp[2])
+    case("karma: Aryan's look is in the prompt of every shot that shows him",
+         all("Aryan — a small" in kp[i] for i in (0, 1, 2, 3)))
+    case("lint flags a character shown in the scene but missing from present",
+         "not in `present`" in " | ".join(story_problems(ichan, normalize_episode(ichan, {"id": "m", "hook_text": "x", "thread": ["kite", "Aryan"], "shots": [
+             {"speaker": "Ishaan", "present": ["Ishaan"], "scenario": "Ishaan looks at the camera as Aryan runs by.", "dialogue": ["Hi."], "seconds": 8}]}))))
+    # a held episode that was already planned must not be rendered
+    from app.autopilot import pick_renderable
+    from app.ideas import held_ids
+    with tempfile.TemporaryDirectory() as tmp:
+        st = State(Path(tmp) / "state.json")
+        st.ensure("i02-dharma-means-duty", title="t", episode=1, score=100, dialogue=[], shots=[], seconds=20, topic="Dharma means duty")
+        st.ensure("i01-karma-is-an-echo", title="k", episode=2, score=100, dialogue=[], shots=[], seconds=32, topic="Karma is an echo")
+        held = held_ids(ROOT / "ideas" / "ideas_bank_ishaan.jsonl")
+        picked_ids = pick_renderable(st, tmp, None, lambda *a: None, held=held)
+        case("an already-planned held episode is not picked for rendering",
+             "i02-dharma-means-duty" in held and picked_ids == ["i01-karma-is-an-echo"], (sorted(held)[:2], picked_ids))
     case("karma: every shot repeats the same setting and every character block in frame",
          all("Setting (the same place" in p for p in kp)
          and all(ichan["series"]["character"]["block"] in p for p in kp)
