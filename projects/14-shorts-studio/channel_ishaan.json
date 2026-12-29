@@ -26,7 +26,17 @@
     "style": "warm stylized 3D animated children's film look, soft lighting, expressive faces, gentle comedic tone, clearly not photorealistic",
     "narrator_voice": "a warm, gentle grandmother's voice speaking English with soft Hindi words",
     "transition_seconds": 0.25,
-    "transition_style": "fade"
+    "transition_style": "fade",
+    "cast": {
+      "Dadi": {
+        "block": "Dadi — Ishaan's grandmother, a kind Indian woman in her sixties with silver hair in a neat bun, round gold earrings and a saffron-orange cotton saree with a green border.",
+        "voice": "a warm, gentle grandmother's voice speaking English with soft Hindi words"
+      },
+      "Aryan": {
+        "block": "Aryan — a small 6-year-old Indian boy with a gap-toothed grin, straight short black hair, a bright yellow hoodie and grey shorts.",
+        "voice": "a small, bubbly young boy's voice"
+      }
+    }
   },
   "limits": {
     "title_max_chars": 50,

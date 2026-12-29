@@ -45,6 +45,9 @@ def normalize_episode(channel, episode):
                 "delivery": delivery,
                 "seconds": snap_seconds(shot.get("seconds", maximum), maximum),
             }
+            if shot.get("speaker"):  # an on-screen character speaks; `present` lists everyone in frame
+                entry["speaker"] = shot["speaker"]
+                entry["present"] = list(shot.get("present") or [shot["speaker"]])
             if shot.get("scene") == "new":  # a different place/time: do not tell Veo to continue the last shot
                 entry["scene"] = "new"
             shots.append(entry)

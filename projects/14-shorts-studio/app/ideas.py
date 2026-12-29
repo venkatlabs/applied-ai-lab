@@ -102,6 +102,15 @@ def anthropic_ideas(channel, topics, start_number, today=None):
     return episodes
 
 
+def held_ids(path):
+    """ids of bank episodes marked `hold` (not ready to render); a planned episode must not slip through."""
+    held = set()
+    for line in Path(path).read_text().splitlines():
+        if line.strip() and json.loads(line).get("hold"):
+            held.add(json.loads(line)["id"])
+    return held
+
+
 def bank_ideas(path, count, used_ids, start_number, channel):
     """The next `count` curated episodes from ideas/ideas_bank.jsonl that have not been used yet."""
     picked = []
@@ -109,8 +118,8 @@ def bank_ideas(path, count, used_ids, start_number, channel):
         if not line.strip() or len(picked) >= count:
             continue
         episode = json.loads(line)
-        if episode["id"] in used_ids:
-            continue
+        if episode["id"] in used_ids or episode.get("hold"):
+            continue  # `hold` = a reason this episode is not ready to render
         episode["episode"] = start_number + len(picked)
         episode["topic"] = episode["hook_text"]
         episode["trend_source"] = "bank"

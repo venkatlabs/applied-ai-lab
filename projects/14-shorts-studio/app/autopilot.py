@@ -11,7 +11,7 @@ from pathlib import Path
 from . import trends
 from .config import ROOT, bank_file, load_channel
 from .copywriter import get_copywriter
-from .ideas import bank_ideas, generate_ideas
+from .ideas import bank_ideas, generate_ideas, held_ids
 from .media import finish_episode
 from .pipeline import plan_episode, write_episode
 from .shots import total_seconds
@@ -87,13 +87,16 @@ RENDER_CHECKS = {"scene_has_no_on_screen_text", "character_pronoun_matches", "di
                  "mouth_visible", "shots_have_camera_facing"}
 
 
-def pick_renderable(state, out, only=None, log=print):
+def pick_renderable(state, out, only=None, log=print, held=()):
     """Planned episodes worth paying to render. Rejects unsafe topics; skips episodes whose lint has any failure."""
     chosen = []
     for ep_id in state.with_status("planned"):
         if only and ep_id != only:
             continue
         info = state.data["episodes"][ep_id]
+        if ep_id in held:
+            log(f"  skipped  {ep_id}: on hold in the idea bank; not worth paying to render")
+            continue
         if not trends.is_safe(info.get("topic", "")):
             state.set_status(ep_id, "rejected", "unsafe topic")
             log(f"  rejected {ep_id}: topic is not safe to joke about")
@@ -159,7 +162,7 @@ def prompt_for_shot(folder, number):
 
 
 def _render_or_report(state, out, channel, execute, max_clips, provider, only, log, renderer=None):
-    pending = pick_renderable(state, out, only, log)
+    pending = pick_renderable(state, out, only, log, held=held_ids(bank_file()) if bank_file().exists() else ())
     if pending and not execute:
         log(f"\n{len(pending)} planned. Render each shot's prompt_N.txt in Flow, save as out/<id>/raw_N.mp4, then run "
             "autopilot again (or `ingest`). Or add --execute to render with Veo (spends money).")
