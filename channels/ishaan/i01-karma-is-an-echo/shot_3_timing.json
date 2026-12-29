@@ -1,0 +1,96 @@
+{
+  "timing": "words",
+  "window": [
+    0.0,
+    6.78
+  ],
+  "words": [
+    {
+      "word": "So",
+      "start": 0.0,
+      "end": 0.7
+    },
+    {
+      "word": "I",
+      "start": 0.7,
+      "end": 0.88
+    },
+    {
+      "word": "am",
+      "start": 0.88,
+      "end": 1.0
+    },
+    {
+      "word": "taking",
+      "start": 1.0,
+      "end": 1.26
+    },
+    {
+      "word": "it",
+      "start": 1.26,
+      "end": 1.56
+    },
+    {
+      "word": "back",
+      "start": 1.56,
+      "end": 1.84
+    },
+    {
+      "word": "and",
+      "start": 1.84,
+      "end": 2.9
+    },
+    {
+      "word": "saying",
+      "start": 2.9,
+      "end": 3.22
+    },
+    {
+      "word": "sorry.",
+      "start": 3.22,
+      "end": 3.88
+    },
+    {
+      "word": "Echo,",
+      "start": 5.08,
+      "end": 5.72
+    },
+    {
+      "word": "here",
+      "start": 6.22,
+      "end": 6.3
+    },
+    {
+      "word": "I",
+      "start": 6.3,
+      "end": 6.46
+    },
+    {
+      "word": "come.",
+      "start": 6.46,
+      "end": 6.78
+    }
+  ],
+  "cues": [
+    [
+      0.0,
+      1.81,
+      "So I am taking it back."
+    ],
+    [
+      1.84,
+      3.88,
+      "And saying sorry."
+    ],
+    [
+      5.08,
+      5.78,
+      "Echo,"
+    ],
+    [
+      6.22,
+      6.92,
+      "here I come!"
+    ]
+  ]
+}

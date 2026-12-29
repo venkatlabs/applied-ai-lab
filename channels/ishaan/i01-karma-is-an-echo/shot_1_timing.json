@@ -1,0 +1,86 @@
+{
+  "timing": "words",
+  "window": [
+    0.0,
+    5.78
+  ],
+  "words": [
+    {
+      "word": "That",
+      "start": 0.0,
+      "end": 0.72
+    },
+    {
+      "word": "truck",
+      "start": 0.72,
+      "end": 0.98
+    },
+    {
+      "word": "is",
+      "start": 0.98,
+      "end": 1.22
+    },
+    {
+      "word": "so",
+      "start": 1.22,
+      "end": 1.5
+    },
+    {
+      "word": "cool.",
+      "start": 1.5,
+      "end": 2.04
+    },
+    {
+      "word": "Nobody",
+      "start": 2.88,
+      "end": 3.22
+    },
+    {
+      "word": "is",
+      "start": 3.22,
+      "end": 3.52
+    },
+    {
+      "word": "looking.",
+      "start": 3.52,
+      "end": 3.86
+    },
+    {
+      "word": "My",
+      "start": 4.6,
+      "end": 4.76
+    },
+    {
+      "word": "tummy",
+      "start": 4.76,
+      "end": 5.14
+    },
+    {
+      "word": "feels",
+      "start": 5.14,
+      "end": 5.38
+    },
+    {
+      "word": "funny.",
+      "start": 5.38,
+      "end": 5.78
+    }
+  ],
+  "cues": [
+    [
+      0.0,
+      2.04,
+      "That truck is so cool."
+    ],
+    [
+      2.88,
+      3.86,
+      "Nobody is looking."
+    ],
+    [
+      4.6,
+      5.78,
+      "My tummy feels funny."
+    ]
+  ]
+}

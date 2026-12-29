@@ -1,4 +1,76 @@
 {
-  "episodes": {},
-  "spend_usd": 0.0
+  "episodes": {
+    "i01-karma-is-an-echo": {
+      "status": "pending_review",
+      "history": [
+        {
+          "status": "rendered",
+          "at": "2026-12-29T04:23:12+00:00",
+          "note": "~$2.24"
+        },
+        {
+          "status": "captioned",
+          "at": "2026-12-29T04:23:26+00:00",
+          "note": ""
+        },
+        {
+          "status": "pending_review",
+          "at": "2026-12-29T04:23:26+00:00",
+          "note": ""
+        }
+      ],
+      "title": "Karma is an echo 😂",
+      "episode": 1,
+      "score": 100,
+      "dialogue": [
+        "That truck is so cool. Nobody is looking. My tummy feels funny.",
+        "Beta, karma is an echo. Whatever you send out, the world sends back. Send kindness, get kindness.",
+        "So I am taking it back. And saying sorry. Echo, here I come!",
+        "Dadi was right. I said sorry, and Aryan said thank you. Kindness echoes!"
+      ],
+      "shots": [
+        {
+          "scenario": "Ishaan crouches beside a park bench holding a small yellow toy truck close to his chest, glancing over his shoulder and then at the camera, looking tempted and a little guilty.",
+          "dialogue": [
+            "That truck is so cool. Nobody is looking. My tummy feels funny."
+          ],
+          "delivery": "spoken",
+          "seconds": 8
+        },
+        {
+          "scenario": "Ishaan sits at a kitchen table with his chin in his hands, listening, with warm evening light and steam rising from a pot on the stove behind him.",
+          "dialogue": [
+            "Beta, karma is an echo. Whatever you send out, the world sends back. Send kindness, get kindness."
+          ],
+          "delivery": "voiceover",
+          "seconds": 8,
+          "scene": "new"
+        },
+        {
+          "scenario": "Ishaan walks briskly along a sunny school path toward the camera carrying the small yellow toy truck, determined and smiling.",
+          "dialogue": [
+            "So I am taking it back. And saying sorry. Echo, here I come!"
+          ],
+          "delivery": "spoken",
+          "seconds": 8,
+          "scene": "new"
+        },
+        {
+          "scenario": "Ishaan sits on a playground bench in the golden afternoon holding the truck up with a proud grin, looking straight into the camera.",
+          "dialogue": [
+            "Dadi was right. I said sorry, and Aryan said thank you. Kindness echoes!"
+          ],
+          "delivery": "spoken",
+          "seconds": 8,
+          "scene": "new"
+        }
+      ],
+      "seconds": 32,
+      "topic": "Karma is an echo"
+    }
+  },
+  "spend_usd": 2.24,
+  "spend_by_month": {
+    "2026-12": 2.24
+  }
 }

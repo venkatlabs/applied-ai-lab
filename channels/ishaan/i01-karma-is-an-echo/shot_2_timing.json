@@ -1,0 +1,126 @@
+{
+  "timing": "words",
+  "window": [
+    0.0,
+    7.38
+  ],
+  "words": [
+    {
+      "word": "Beta,",
+      "start": 0.0,
+      "end": 0.46
+    },
+    {
+      "word": "Karma",
+      "start": 0.98,
+      "end": 1.16
+    },
+    {
+      "word": "is",
+      "start": 1.16,
+      "end": 1.6
+    },
+    {
+      "word": "an",
+      "start": 1.6,
+      "end": 1.7
+    },
+    {
+      "word": "echo.",
+      "start": 1.7,
+      "end": 1.96
+    },
+    {
+      "word": "Whatever",
+      "start": 2.86,
+      "end": 2.88
+    },
+    {
+      "word": "you",
+      "start": 2.88,
+      "end": 3.16
+    },
+    {
+      "word": "send",
+      "start": 3.16,
+      "end": 3.36
+    },
+    {
+      "word": "out,",
+      "start": 3.36,
+      "end": 3.64
+    },
+    {
+      "word": "the",
+      "start": 4.1,
+      "end": 4.18
+    },
+    {
+      "word": "world",
+      "start": 4.18,
+      "end": 4.4
+    },
+    {
+      "word": "sends",
+      "start": 4.4,
+      "end": 4.72
+    },
+    {
+      "word": "back.",
+      "start": 4.72,
+      "end": 5.08
+    },
+    {
+      "word": "Send",
+      "start": 6.02,
+      "end": 6.02
+    },
+    {
+      "word": "kindness,",
+      "start": 6.02,
+      "end": 6.38
+    },
+    {
+      "word": "get",
+      "start": 6.96,
+      "end": 7.04
+    },
+    {
+      "word": "kindness.",
+      "start": 7.04,
+      "end": 7.38
+    }
+  ],
+  "cues": [
+    [
+      0.0,
+      0.7,
+      "Beta,"
+    ],
+    [
+      0.98,
+      1.96,
+      "karma is an echo."
+    ],
+    [
+      2.86,
+      3.64,
+      "Whatever you send out,"
+    ],
+    [
+      4.1,
+      5.08,
+      "the world sends back."
+    ],
+    [
+      6.02,
+      6.72,
+      "Send kindness,"
+    ],
+    [
+      6.96,
+      7.66,
+      "get kindness."
+    ]
+  ]
+}
