@@ -67,7 +67,9 @@ def _ensemble_prompt(channel, episode, index):
     if silent:
         parts.append(f"Only {speaker} speaks in this shot. Everyone else in frame ({', '.join(silent)}) stays silent with "
                      "mouths closed; no other voice is heard.")
-    parts += [PACING, CAMERA, f"Style: {series['style']}.", f"Duration: {shot['seconds']} seconds.",
+    parts += [PACING, CAMERA, f"Style: {series['style']}. The same stylized 3D animated look as every other shot of this "
+              "story: rounded, slightly exaggerated cartoon proportions and painterly textures, never photorealistic "
+              "or live-action.", f"Duration: {shot['seconds']} seconds.",
               "Audio: clear voice, natural room tone, no music.",
               "Do not render any text, captions, subtitles, logos or watermarks in the frame."]
     return "\n".join(parts)

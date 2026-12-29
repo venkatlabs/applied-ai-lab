@@ -31,18 +31,22 @@ def run_ffmpeg(args, cwd=None):
         raise RuntimeError(result.stderr.strip() or "ffmpeg failed")
 
 
-def plan_trim(window, full):
-    """(start, length) to keep: a short lead-in before the first word and a short tail after the last."""
+def plan_trim(window, full, keep_tail=False):
+    """(start, length) to keep: a short lead-in before the first word and a short tail after the last.
+
+    keep_tail: story shots end on an action (reaching for the kite, a final look), not on the last word, so the
+    clip is kept to its natural end and only dead air at the start is trimmed.
+    """
     if not window:
         return 0.0, full
     start = min(max(window[0] - LEAD_IN, 0.0), LEAD_TRIM_MAX)
-    end = min(full, window[1] + TAIL)
+    end = full if keep_tail else min(full, window[1] + TAIL)
     if end - start < MIN_SHOT:
         end = min(full, start + MIN_SHOT)
     return start, end - start
 
 
-def prepare_shot(raw, out, dialogue, size, log=print, words=None):
+def prepare_shot(raw, out, dialogue, size, log=print, words=None, keep_tail=False):
     """Trim, de-bar and re-encode one clip. Returns {'path', 'duration', 'cues', 'timing'}."""
     raw, out = Path(raw), Path(out)
     full = ffprobe_duration(raw)
@@ -51,7 +55,10 @@ def prepare_shot(raw, out, dialogue, size, log=print, words=None):
         words = words if words is not None else speech.transcribe(raw, log)
         if words:
             window = speech.speech_window(words)
-            cues = speech.align_cues(dialogue, words) or speech.spread_cues(dialogue, window)
+            # Recovering a line the recogniser missed places it after the last heard word; that is only safe when the
+            # clip is kept to its end. A tail-trimming channel would cut it off, so it keeps the old placement.
+            hints = {"clip_end": full, "bursts": speech_bursts(raw)} if keep_tail else {}
+            cues = speech.align_cues(dialogue, words, **hints) or speech.spread_cues(dialogue, window)
             timing = "words"
         else:
             bursts = speech_bursts(raw)
@@ -63,7 +70,7 @@ def prepare_shot(raw, out, dialogue, size, log=print, words=None):
                 timing = "loudness"
         (out.parent / f"{out.stem}_timing.json").write_text(json.dumps(
             {"timing": timing, "window": window, "words": words or [], "cues": [list(c) for c in cues]}, indent=2))
-    start, length = plan_trim(window, full)
+    start, length = plan_trim(window, full, keep_tail)
     width, height = size
     chain = [bars_filter(raw) or "null",
              f"scale={width}:{height}:force_original_aspect_ratio=increase", f"crop={width}:{height}", "fps=24",
@@ -80,7 +87,7 @@ def prepare_shot(raw, out, dialogue, size, log=print, words=None):
 TRANSITION_STYLES = {"fade", "fadeblack", "dissolve", "wipeleft", "slideleft", "circleopen"}
 
 
-def assemble(folder, shots, output="final.mp4", transition=0.0, style="fade"):
+def assemble(folder, shots, output="final.mp4", transition=0.0, style="fade", end_fade=0.0):
     """Join prepared shots, write captions on one timeline and burn them in.
 
     transition > 0 overlaps neighbouring shots by that many seconds with a video transition and an audio crossfade
@@ -99,10 +106,15 @@ def assemble(folder, shots, output="final.mp4", transition=0.0, style="fade"):
     (folder / "captions.srt").write_text(to_srt(cues))
     (folder / "captions.ass").write_text(to_ass(cues))
     (folder / "shots.txt").write_text("".join(f"file '{Path(s['path']).name}'\n" for s in shots))
+    total = sum(s["duration"] for s in shots) - overlap * (len(shots) - 1)
+    fade = min(end_fade, total / 2)
+    vfade = f",fade=t=out:st={total - fade:.3f}:d={fade:.3f}" if fade > 0 else ""
+    afade = f"afade=t=out:st={total - fade:.3f}:d={fade:.3f}" if fade > 0 else ""
     encode = ["-c:v", "libx264", "-preset", "veryfast", "-crf", "20", "-pix_fmt", "yuv420p",
               "-c:a", "aac", "-movflags", "+faststart", output]
     if not overlap:
-        run_ffmpeg(["-f", "concat", "-safe", "0", "-i", "shots.txt", "-vf", "ass=captions.ass", *encode], cwd=folder)
+        run_ffmpeg(["-f", "concat", "-safe", "0", "-i", "shots.txt", "-vf", "ass=captions.ass" + vfade,
+                    *(["-af", afade] if afade else []), *encode], cwd=folder)
         return folder / output
     inputs, filters, label, joined = [], [], "[0:v]", 0.0
     for number, shot in enumerate(shots):
@@ -113,7 +125,10 @@ def assemble(folder, shots, output="final.mp4", transition=0.0, style="fade"):
         filters.append(f"{label}[{number}:v]xfade=transition={style}:duration={overlap}:offset={joined:.3f}[v{number}]")
         filters.append(f"{audio}[{number}:a]acrossfade=d={overlap}[a{number}]")
         label, audio = f"[v{number}]", f"[a{number}]"
-    filters.append(f"{label}ass=captions.ass[vout]")
+    filters.append(f"{label}ass=captions.ass{vfade}[vout]")
+    if afade:
+        filters.append(f"{audio}{afade}[aout]")
+        audio = "[aout]"
     run_ffmpeg([*inputs, "-filter_complex", ";".join(filters), "-map", "[vout]", "-map", audio, *encode], cwd=folder)
     return folder / output
 
@@ -127,7 +142,7 @@ def raw_clip_path(folder, number, shot_count):
     return folder / "raw.mp4"
 
 
-def finish_episode(folder, shots, size, log=print, transition=0.0, style="fade"):
+def finish_episode(folder, shots, size, log=print, transition=0.0, style="fade", keep_tails=False, end_fade=0.0):
     """Every shot's raw clip -> one captioned final.mp4. `shots` = [{'dialogue': [...]}...]."""
     folder = Path(folder)
     prepared = []
@@ -135,5 +150,6 @@ def finish_episode(folder, shots, size, log=print, transition=0.0, style="fade")
         raw = raw_clip_path(folder, number, len(shots))
         if not raw.exists():
             raise FileNotFoundError(f"{raw} is missing; render that shot first.")
-        prepared.append(prepare_shot(raw, folder / f"shot_{number}.mp4", shot.get("dialogue", []), size, log))
-    return assemble(folder, prepared, transition=transition, style=style)
+        prepared.append(prepare_shot(raw, folder / f"shot_{number}.mp4", shot.get("dialogue", []), size, log,
+                                     keep_tail=keep_tails))
+    return assemble(folder, prepared, transition=transition, style=style, end_fade=end_fade)

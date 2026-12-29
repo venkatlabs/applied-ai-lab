@@ -109,7 +109,7 @@ def spread_cues(lines, window):
     return cues
 
 
-def align_cues(lines, asr_words, min_match=0.5):
+def align_cues(lines, asr_words, min_match=0.5, clip_end=None, bursts=None):
     """Phrase cues from real word times. None when too little of the script was recognised."""
     phrases = split_phrases(lines)
     script = [(index, norm(word)) for index, phrase in enumerate(phrases) for word in phrase.split()]
@@ -149,6 +149,14 @@ def align_cues(lines, asr_words, min_match=0.5):
         else:
             gap_start = cues[index - 1][1] if index else window_start
             gap_end = cues[run][0] if run < len(cues) else window_end
+            if run >= len(cues) and clip_end:
+                # trailing line the recogniser never heard: the clip carries on after the last heard word, so place
+                # it at the next loud stretch (else a breath later), about 0.4 s per word, instead of squeezing it
+                # into zero length at the end of the heard speech
+                words_left = sum(len(c[2].split()) for c in cues[index:run])
+                begin = next((a for a, _ in (bursts or []) if a >= gap_start + 0.2), gap_start + 0.4)
+                begin = min(begin, max(clip_end - 0.8, gap_start))
+                gap_start, gap_end = begin, min(clip_end - 0.2, begin + 0.4 * words_left)
             gap = (gap_start, max(gap_end, gap_start))
         for cue, filled in zip(cues[index:run], spread_cues([c[2] for c in cues[index:run]], gap)):
             cue[0], cue[1] = filled[0], filled[1]
