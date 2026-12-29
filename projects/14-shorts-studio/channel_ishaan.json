@@ -25,7 +25,7 @@
     ],
     "style": "warm stylized 3D animated children's film look, soft lighting, expressive faces, gentle comedic tone, clearly not photorealistic",
     "narrator_voice": "a warm, gentle grandmother's voice speaking English with soft Hindi words",
-    "transition_seconds": 0.25,
+    "transition_seconds": 0.4,
     "transition_style": "fade",
     "cast": {
       "Dadi": {
@@ -36,7 +36,9 @@
         "block": "Aryan — a small 6-year-old Indian boy with a gap-toothed grin, straight short black hair, a bright yellow hoodie and grey shorts.",
         "voice": "a small, bubbly young boy's voice"
       }
-    }
+    },
+    "keep_shot_tails": true,
+    "end_fade_seconds": 0.8
   },
   "limits": {
     "title_max_chars": 50,

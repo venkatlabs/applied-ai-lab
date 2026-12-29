@@ -47,7 +47,8 @@ def finish_clip(state, out, ep_id, channel, log=print):
     info = state.data["episodes"][ep_id]
     series = channel["series"]
     finish_episode(Path(out) / ep_id, info_shots(info), tuple(channel["limits"]["output_size"]), log,
-                   transition=float(series.get("transition_seconds", 0)), style=series.get("transition_style", "fade"))
+                   transition=float(series.get("transition_seconds", 0)), style=series.get("transition_style", "fade"),
+                   keep_tails=bool(series.get("keep_shot_tails")), end_fade=float(series.get("end_fade_seconds", 0)))
     order = ["planned", "rendered", "captioned", "pending_review"]
     if info["status"] in order[:-1]:  # advance from wherever it is; later statuses (approved...) are left alone
         for status in order[order.index(info["status"]) + 1:]:

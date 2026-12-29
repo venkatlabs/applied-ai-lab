@@ -73,4 +73,13 @@ def story_problems(channel, episode):
         stated = next((n for n, s in enumerate(shots, 1) if concept and _mentions(" ".join(s["dialogue"]), concept)), None)
         if stated and turn <= stated:
             problems.append(f"the good deed (shot {turn}) must come after the idea is stated (shot {stated})")
+    deed_word = episode.get("deed_word")
+    if deed_word and episode.get("moral_turn"):  # the good deed must be seen completed, not only announced
+        turn = episode["moral_turn"]
+        if not _mentions(shots[turn - 1]["scenario"], deed_word):
+            problems.append(f"shot {turn} must show the good deed done (scenario should contain '{deed_word}'), not only announce it")
+    if episode.get("setting_feature"):  # e.g. an echo that must happen inside the tunnel
+        inside = episode["setting_feature"]
+        if not re.search(rf"\b(?:inside|in) (?:the )?(?:mouth of )?(?:the )?{re.escape(inside)}", shots[0]["scenario"], re.I):
+            problems.append(f"shot 1 must put the action inside the {inside}")
     return problems

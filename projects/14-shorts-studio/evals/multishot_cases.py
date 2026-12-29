@@ -116,6 +116,18 @@ def run(case, channel):
         picked_ids = pick_renderable(st, tmp, None, lambda *a: None, held=held)
         case("an already-planned held episode is not picked for rendering",
              "i02-dharma-means-duty" in held and picked_ids == ["i01-karma-is-an-echo"], (sorted(held)[:2], picked_ids))
+    case("karma: the echo happens inside the tunnel, not beside it", "just inside the mouth of the stone tunnel" in karma["shots"][0]["scenario"] and "stone ceiling" in kp[0])
+    case("karma: the deed is shown done in the shot before the thanks",
+         "frees the red kite" in karma["shots"][2]["scenario"] and "Thank you" in karma["shots"][3]["dialogue"][0])
+    case("karma: every shot asks for the same animated look, never photorealistic",
+         all("same stylized 3D animated look" in p and "never photorealistic" in p for p in kp))
+    bad_deed = {"id": "d", "hook_text": "x", "thread": ["kite", "Aryan"], "concept": "karma", "moral_turn": 2, "deed_word": "frees",
+                "setting_feature": "stone tunnel", "shots": [
+        {"speaker": "Ishaan", "present": ["Ishaan", "Aryan"], "scenario": "Ishaan stands beside the stone tunnel and looks at the camera; Aryan has a kite.", "dialogue": ["Hi."], "seconds": 8},
+        {"speaker": "Ishaan", "present": ["Ishaan", "Aryan"], "scenario": "Ishaan looks at the camera and says he will help Aryan with the kite.", "dialogue": ["I will help the kite, karma."], "seconds": 8}]}
+    bad_deed_problems = " | ".join(story_problems(ichan, normalize_episode(ichan, bad_deed)))
+    case("lint flags a good deed that is announced but never shown", "must show the good deed done" in bad_deed_problems, bad_deed_problems)
+    case("lint flags an echo that is beside the tunnel instead of inside it", "inside the stone tunnel" in bad_deed_problems, bad_deed_problems)
     case("karma: every shot repeats the same setting and every character block in frame",
          all("Setting (the same place" in p for p in kp)
          and all(ichan["series"]["character"]["block"] in p for p in kp)
@@ -247,6 +259,7 @@ def run(case, channel):
     # --- trimming
     case("dead air before the voice is trimmed (leaving a short lead-in)", plan_trim((0.6, 3.0), 8) == (0.35, 3.35 + 0.0) or abs(plan_trim((0.6, 3.0), 8)[0] - 0.35) < 1e-6)
     case("trim never cuts more than the cap off the start", plan_trim((5.0, 6.0), 8)[0] == 1.5)
+    case("story shots keep their natural end (only dead air at the start is trimmed)", plan_trim((0.6, 3.0), 8, keep_tail=True) == (0.35, 7.65), plan_trim((0.6, 3.0), 8, keep_tail=True))
     case("a shot with no speech is left whole", plan_trim(None, 8) == (0.0, 8))
 
     # --- full pipeline on synthetic media (needs ffmpeg)
@@ -340,6 +353,13 @@ def run(case, channel):
             audio = subprocess.run(["ffprobe", "-v", "error", "-select_streams", "a", "-show_entries", "stream=codec_name",
                                     "-of", "csv=p=0", str(out)], capture_output=True, text=True).stdout.strip()
             case("the joined video keeps its audio track", audio == "aac", audio)
+            faded = assemble(folder, shots, transition=0.25, style="fade", end_fade=0.8, output="faded.mp4")
+            def luma(t):
+                raw = subprocess.run(["ffmpeg", "-loglevel", "error", "-ss", str(t), "-i", str(faded), "-frames:v", "1", "-vf",
+                                      "scale=1:1,format=gray", "-f", "rawvideo", "-"], capture_output=True).stdout
+                return raw[0] if raw else 255
+            case("the last shot fades out (ends dark) while earlier frames stay bright",
+                 luma(ffprobe_duration(faded) - 0.15) < 20 and luma(1) > 40, (luma(ffprobe_duration(faded) - 0.15), luma(1)))
             plain = assemble(folder, shots)
             case("no transition is still a hard cut (12 s)", abs(ffprobe_duration(plain) - 12.0) < 0.2, ffprobe_duration(plain))
             try:
