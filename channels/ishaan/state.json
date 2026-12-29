@@ -1,7 +1,7 @@
 {
   "episodes": {
-    "i01-karma-is-an-echo": {
-      "status": "pending_review",
+    "i01-karma-is-an-echo-v1": {
+      "status": "rejected",
       "history": [
         {
           "status": "rendered",
@@ -17,6 +17,11 @@
           "status": "pending_review",
           "at": "2026-12-29T04:23:26+00:00",
           "note": ""
+        },
+        {
+          "status": "rejected",
+          "at": "2026-12-29T00:00:00+00:00",
+          "note": "v1 script incoherent; superseded by rewritten i01 (PR #68). Archived, not deleted."
         }
       ],
       "title": "Karma is an echo 😂",
