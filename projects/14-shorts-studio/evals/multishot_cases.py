@@ -261,9 +261,9 @@ def run(case, channel):
     case("trim never cuts more than the cap off the start", plan_trim((5.0, 6.0), 8)[0] == 1.5)
     case("story shots keep their natural end (only dead air at the start is trimmed)", plan_trim((0.6, 3.0), 8, keep_tail=True) == (0.35, 7.65), plan_trim((0.6, 3.0), 8, keep_tail=True))
     from app import speech as _speech
-    heard = [{"word": "Hello", "start": 0.0, "end": 0.5}, {"word": "there", "start": 0.5, "end": 1.0}]
-    plain = _speech.align_cues(["Hello there.", "I will help."], heard)
-    hinted = _speech.align_cues(["Hello there.", "I will help."], heard, clip_end=8.0, bursts=[(4.0, 5.0)])
+    heard = [{"word": w, "start": i * 0.4, "end": i * 0.4 + 0.35} for i, w in enumerate(["Hello", "there", "my", "friend"])]
+    plain = _speech.align_cues(["Hello there my friend.", "I will help."], heard)
+    hinted = _speech.align_cues(["Hello there my friend.", "I will help."], heard, clip_end=8.0, bursts=[(4.0, 5.0)])
     case("a missed trailing line is placed at the next loud stretch only when the clip tail is kept",
          plain[1][0] < 2.0 and 3.9 <= hinted[1][0] <= 4.1 and hinted[1][1] <= 7.8, (plain, hinted))
     case("a shot with no speech is left whole", plan_trim(None, 8) == (0.0, 8))
