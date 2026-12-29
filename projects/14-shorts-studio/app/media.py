@@ -55,8 +55,10 @@ def prepare_shot(raw, out, dialogue, size, log=print, words=None, keep_tail=Fals
         words = words if words is not None else speech.transcribe(raw, log)
         if words:
             window = speech.speech_window(words)
-            cues = speech.align_cues(dialogue, words, clip_end=full, bursts=speech_bursts(raw)) \
-                or speech.spread_cues(dialogue, window)
+            # Recovering a line the recogniser missed places it after the last heard word; that is only safe when the
+            # clip is kept to its end. A tail-trimming channel would cut it off, so it keeps the old placement.
+            hints = {"clip_end": full, "bursts": speech_bursts(raw)} if keep_tail else {}
+            cues = speech.align_cues(dialogue, words, **hints) or speech.spread_cues(dialogue, window)
             timing = "words"
         else:
             bursts = speech_bursts(raw)

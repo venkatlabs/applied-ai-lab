@@ -260,6 +260,12 @@ def run(case, channel):
     case("dead air before the voice is trimmed (leaving a short lead-in)", plan_trim((0.6, 3.0), 8) == (0.35, 3.35 + 0.0) or abs(plan_trim((0.6, 3.0), 8)[0] - 0.35) < 1e-6)
     case("trim never cuts more than the cap off the start", plan_trim((5.0, 6.0), 8)[0] == 1.5)
     case("story shots keep their natural end (only dead air at the start is trimmed)", plan_trim((0.6, 3.0), 8, keep_tail=True) == (0.35, 7.65), plan_trim((0.6, 3.0), 8, keep_tail=True))
+    from app import speech as _speech
+    heard = [{"word": "Hello", "start": 0.0, "end": 0.5}, {"word": "there", "start": 0.5, "end": 1.0}]
+    plain = _speech.align_cues(["Hello there.", "I will help."], heard)
+    hinted = _speech.align_cues(["Hello there.", "I will help."], heard, clip_end=8.0, bursts=[(4.0, 5.0)])
+    case("a missed trailing line is placed at the next loud stretch only when the clip tail is kept",
+         plain[1][0] < 2.0 and 3.9 <= hinted[1][0] <= 4.1 and hinted[1][1] <= 7.8, (plain, hinted))
     case("a shot with no speech is left whole", plan_trim(None, 8) == (0.0, 8))
 
     # --- full pipeline on synthetic media (needs ffmpeg)
