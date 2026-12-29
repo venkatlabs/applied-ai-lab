@@ -1,0 +1,106 @@
+{
+  "timing": "words",
+  "window": [
+    0.0,
+    7.2
+  ],
+  "words": [
+    {
+      "word": "Beta.",
+      "start": 0.0,
+      "end": 0.74
+    },
+    {
+      "word": "Karma",
+      "start": 1.66,
+      "end": 1.66
+    },
+    {
+      "word": "is",
+      "start": 1.66,
+      "end": 2.06
+    },
+    {
+      "word": "an",
+      "start": 2.06,
+      "end": 2.16
+    },
+    {
+      "word": "echo.",
+      "start": 2.16,
+      "end": 2.44
+    },
+    {
+      "word": "Kind",
+      "start": 3.64,
+      "end": 3.64
+    },
+    {
+      "word": "words",
+      "start": 3.64,
+      "end": 3.96
+    },
+    {
+      "word": "come",
+      "start": 3.96,
+      "end": 4.34
+    },
+    {
+      "word": "back,",
+      "start": 4.34,
+      "end": 4.6
+    },
+    {
+      "word": "kind.",
+      "start": 4.84,
+      "end": 4.96
+    },
+    {
+      "word": "Kind",
+      "start": 5.7,
+      "end": 5.94
+    },
+    {
+      "word": "deeds",
+      "start": 5.94,
+      "end": 6.28
+    },
+    {
+      "word": "come",
+      "start": 6.28,
+      "end": 6.66
+    },
+    {
+      "word": "back",
+      "start": 6.66,
+      "end": 6.92
+    },
+    {
+      "word": "too.",
+      "start": 6.92,
+      "end": 7.2
+    }
+  ],
+  "cues": [
+    [
+      0.0,
+      0.74,
+      "Beta,"
+    ],
+    [
+      1.66,
+      2.44,
+      "karma is an echo."
+    ],
+    [
+      3.64,
+      4.96,
+      "Kind words come back kind."
+    ],
+    [
+      5.7,
+      7.2,
+      "Kind deeds come back too."
+    ]
+  ]
+}

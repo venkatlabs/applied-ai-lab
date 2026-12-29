@@ -1,0 +1,86 @@
+{
+  "timing": "words",
+  "window": [
+    0.0,
+    6.88
+  ],
+  "words": [
+    {
+      "word": "Hello,",
+      "start": 0.0,
+      "end": 0.56
+    },
+    {
+      "word": "hello",
+      "start": 1.44,
+      "end": 2.22
+    },
+    {
+      "word": "Dadi",
+      "start": 2.22,
+      "end": 2.96
+    },
+    {
+      "word": "the",
+      "start": 2.96,
+      "end": 3.6
+    },
+    {
+      "word": "tunnel",
+      "start": 3.6,
+      "end": 3.84
+    },
+    {
+      "word": "says",
+      "start": 3.84,
+      "end": 4.2
+    },
+    {
+      "word": "hello",
+      "start": 4.2,
+      "end": 4.52
+    },
+    {
+      "word": "back",
+      "start": 4.52,
+      "end": 4.88
+    },
+    {
+      "word": "every",
+      "start": 4.88,
+      "end": 5.68
+    },
+    {
+      "word": "single",
+      "start": 5.68,
+      "end": 6.28
+    },
+    {
+      "word": "time",
+      "start": 6.28,
+      "end": 6.88
+    }
+  ],
+  "cues": [
+    [
+      0.0,
+      0.7,
+      "Hello!"
+    ],
+    [
+      1.44,
+      2.19,
+      "Hello!"
+    ],
+    [
+      2.22,
+      2.93,
+      "Dadi,"
+    ],
+    [
+      2.96,
+      6.88,
+      "the tunnel says hello back every single time!"
+    ]
+  ]
+}

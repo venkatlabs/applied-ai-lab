@@ -1,0 +1,26 @@
+[Script Info]
+ScriptType: v4.00+
+PlayResX: 1080
+PlayResY: 1920
+
+[V4+ Styles]
+Format: Name,Fontname,Fontsize,PrimaryColour,OutlineColour,BackColour,Bold,BorderStyle,Outline,Shadow,Alignment,MarginL,MarginR,MarginV
+Style: Default,Arial,84,&H0000FFFF,&H00000000,&H64000000,1,1,6,2,2,60,60,420
+
+[Events]
+Format: Layer,Start,End,Style,Text
+Dialogue: 0,0:00:00.00,0:00:00.70,Default,Hello!
+Dialogue: 0,0:00:01.44,0:00:02.19,Default,Hello!
+Dialogue: 0,0:00:02.22,0:00:02.93,Default,Dadi,
+Dialogue: 0,0:00:02.96,0:00:06.88,Default,the tunnel says hello back every single time!
+Dialogue: 0,0:00:07.33,0:00:08.07,Default,Beta,
+Dialogue: 0,0:00:08.99,0:00:09.77,Default,karma is an echo.
+Dialogue: 0,0:00:10.97,0:00:12.29,Default,Kind words come back kind.
+Dialogue: 0,0:00:13.03,0:00:14.53,Default,Kind deeds come back too.
+Dialogue: 0,0:00:15.00,0:00:17.00,Default,That is Aryan from my class.
+Dialogue: 0,0:00:17.70,0:00:18.47,Default,His kite is stuck.
+Dialogue: 0,0:00:18.50,0:00:19.20,Default,I will help him!
+Dialogue: 0,0:00:18.96,0:00:19.67,Default,Thank you,
+Dialogue: 0,0:00:19.70,0:00:20.40,Default,Ishaan!
+Dialogue: 0,0:00:20.54,0:00:21.76,Default,You helped my kite,
+Dialogue: 0,0:00:22.28,0:00:23.48,Default,so you fly it first!

@@ -72,10 +72,98 @@
       ],
       "seconds": 32,
       "topic": "Karma is an echo"
+    },
+    "i01-karma-is-an-echo": {
+      "status": "pending_review",
+      "history": [
+        {
+          "status": "rendered",
+          "at": "2026-12-29T06:00:20+00:00",
+          "note": "~$2.24"
+        },
+        {
+          "status": "captioned",
+          "at": "2026-12-29T06:00:38+00:00",
+          "note": ""
+        },
+        {
+          "status": "pending_review",
+          "at": "2026-12-29T06:00:38+00:00",
+          "note": ""
+        }
+      ],
+      "title": "Karma is an echo 😂",
+      "episode": 2,
+      "score": 100,
+      "dialogue": [
+        "Hello! Hello! Dadi, the tunnel says hello back every single time!",
+        "Beta, karma is an echo. Kind words come back kind. Kind deeds come back too.",
+        "That is Aryan from my class. His kite is stuck. I will help him!",
+        "Thank you, Ishaan! You helped my kite, so you fly it first!"
+      ],
+      "shots": [
+        {
+          "scenario": "Ishaan cups his hands at the mouth of the stone tunnel, shouts, then turns to look into the camera, delighted, as an echo bounces back. Dadi stands beside him smiling. In the background little Aryan runs across the grass pulling his red kite on a string.",
+          "dialogue": [
+            "Hello! Hello! Dadi, the tunnel says hello back every single time!"
+          ],
+          "delivery": "spoken",
+          "seconds": 8,
+          "speaker": "Ishaan",
+          "present": [
+            "Ishaan",
+            "Dadi",
+            "Aryan"
+          ]
+        },
+        {
+          "scenario": "Dadi crouches beside Ishaan near the tunnel and looks toward the camera with a warm smile, Ishaan listening closely beside her. Behind them Aryan's red kite flies up and gets tangled in the oak tree.",
+          "dialogue": [
+            "Beta, karma is an echo. Kind words come back kind. Kind deeds come back too."
+          ],
+          "delivery": "spoken",
+          "seconds": 8,
+          "speaker": "Dadi",
+          "present": [
+            "Dadi",
+            "Ishaan",
+            "Aryan"
+          ]
+        },
+        {
+          "scenario": "Aryan stands under the oak tree pointing up at his stuck red kite with a sad face. Ishaan looks into the camera, determined, then climbs onto the wooden bench to reach the kite string.",
+          "dialogue": [
+            "That is Aryan from my class. His kite is stuck. I will help him!"
+          ],
+          "delivery": "spoken",
+          "seconds": 8,
+          "speaker": "Ishaan",
+          "present": [
+            "Ishaan",
+            "Aryan"
+          ]
+        },
+        {
+          "scenario": "Aryan grins toward the camera and hands Ishaan the red kite string. Ishaan beams as the kite flies free above them, and Dadi nods proudly and points at the stone tunnel where Ishaan first heard the echo.",
+          "dialogue": [
+            "Thank you, Ishaan! You helped my kite, so you fly it first!"
+          ],
+          "delivery": "spoken",
+          "seconds": 8,
+          "speaker": "Aryan",
+          "present": [
+            "Aryan",
+            "Ishaan",
+            "Dadi"
+          ]
+        }
+      ],
+      "seconds": 32,
+      "topic": "Karma is an echo"
     }
   },
-  "spend_usd": 2.24,
+  "spend_usd": 4.48,
   "spend_by_month": {
-    "2026-12": 2.24
+    "2026-12": 4.48
   }
 }

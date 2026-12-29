@@ -1,0 +1,91 @@
+{
+  "timing": "words",
+  "window": [
+    0.0,
+    4.52
+  ],
+  "words": [
+    {
+      "word": "Thank",
+      "start": 0.0,
+      "end": 0.5
+    },
+    {
+      "word": "you",
+      "start": 0.5,
+      "end": 0.74
+    },
+    {
+      "word": "Eshan,",
+      "start": 0.74,
+      "end": 1.14
+    },
+    {
+      "word": "you",
+      "start": 1.58,
+      "end": 1.96
+    },
+    {
+      "word": "helped",
+      "start": 1.96,
+      "end": 2.18
+    },
+    {
+      "word": "my",
+      "start": 2.18,
+      "end": 2.48
+    },
+    {
+      "word": "kite,",
+      "start": 2.48,
+      "end": 2.8
+    },
+    {
+      "word": "so",
+      "start": 3.32,
+      "end": 3.56
+    },
+    {
+      "word": "you",
+      "start": 3.56,
+      "end": 3.78
+    },
+    {
+      "word": "fly",
+      "start": 3.78,
+      "end": 4.08
+    },
+    {
+      "word": "it",
+      "start": 4.08,
+      "end": 4.28
+    },
+    {
+      "word": "first.",
+      "start": 4.28,
+      "end": 4.52
+    }
+  ],
+  "cues": [
+    [
+      0.0,
+      0.71,
+      "Thank you,"
+    ],
+    [
+      0.74,
+      1.44,
+      "Ishaan!"
+    ],
+    [
+      1.58,
+      2.8,
+      "You helped my kite,"
+    ],
+    [
+      3.32,
+      4.52,
+      "so you fly it first!"
+    ]
+  ]
+}

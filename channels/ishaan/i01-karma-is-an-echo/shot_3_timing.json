@@ -1,0 +1,76 @@
+{
+  "timing": "words",
+  "window": [
+    0.0,
+    3.5
+  ],
+  "words": [
+    {
+      "word": "That",
+      "start": 0.0,
+      "end": 0.66
+    },
+    {
+      "word": "is",
+      "start": 0.66,
+      "end": 0.84
+    },
+    {
+      "word": "Aryan",
+      "start": 0.84,
+      "end": 1.26
+    },
+    {
+      "word": "from",
+      "start": 1.26,
+      "end": 1.54
+    },
+    {
+      "word": "my",
+      "start": 1.54,
+      "end": 1.7
+    },
+    {
+      "word": "class.",
+      "start": 1.7,
+      "end": 2.0
+    },
+    {
+      "word": "His",
+      "start": 2.7,
+      "end": 2.72
+    },
+    {
+      "word": "kite",
+      "start": 2.72,
+      "end": 3.0
+    },
+    {
+      "word": "is",
+      "start": 3.0,
+      "end": 3.18
+    },
+    {
+      "word": "stuck.",
+      "start": 3.18,
+      "end": 3.5
+    }
+  ],
+  "cues": [
+    [
+      0.0,
+      2.0,
+      "That is Aryan from my class."
+    ],
+    [
+      2.7,
+      3.47,
+      "His kite is stuck."
+    ],
+    [
+      3.5,
+      4.2,
+      "I will help him!"
+    ]
+  ]
+}
