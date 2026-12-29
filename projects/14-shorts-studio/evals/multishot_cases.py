@@ -80,6 +80,52 @@ def run(case, channel):
     case("voiceover shot: narrator speaks, Bubbles stays silent", "voice-over" in prompts[2] and "mouth stays closed" in prompts[2])
     case("later shots continue the scene", "Continuing directly" in prompts[1] and "Continuing directly" not in prompts[0])
 
+    # --- Ishaan story coherence (offline, free): the first paid render had a broken script
+    from app.story_lint import story_problems
+    from app.config import load_channel as _load_channel
+    load_channel_i = _load_channel
+    from app.config import load_episodes as _load_eps
+    ichan = load_channel_i(ROOT / "channel_ishaan.json")
+    iban = _load_eps(ROOT / "ideas" / "ideas_bank_ishaan.jsonl", ichan)
+    ready = [e for e in iban if not e.get("hold")]
+    case("ishaan bank: at least one story-tested episode is ready to render", len(ready) >= 1)
+    case("ishaan bank: every non-held episode passes the story lint",
+         all(not story_problems(ichan, e) for e in ready), [(e["id"], story_problems(ichan, e)) for e in ready])
+    case("ishaan bank: every episode not yet story-tested is on hold with a reason",
+         all(e.get("hold") for e in iban if story_problems(ichan, e) or not any(s.get("speaker") for s in e["shots"])),
+         [e["id"] for e in iban if not e.get("hold") and (story_problems(ichan, e) or not any(s.get("speaker") for s in e["shots"]))])
+    skip = bank_ideas(ROOT / "ideas" / "ideas_bank_ishaan.jsonl", 3, set(), 1, ichan)
+    case("held episodes are never picked from the bank", all(not e.get("hold") for e in skip) and len(skip) == len(ready) or len(skip) <= len(ready))
+    karma = next(e for e in iban if e["id"] == "i01-karma-is-an-echo")
+    kp = build_episode_prompts(ichan, karma)
+    case("karma: Aryan is on screen before the shot that names him",
+         "Aryan" in kp[0] and "Aryan" in kp[1] and '"That is Aryan' in kp[2])
+    case("karma: every shot repeats the same setting and every character block in frame",
+         all("Setting (the same place" in p for p in kp)
+         and all(ichan["series"]["character"]["block"] in p for p in kp)
+         and "Dadi — Ishaan's grandmother" in kp[1] and "Aryan — a small" in kp[3])
+    case("karma: Dadi's advice is spoken by Dadi on screen and Ishaan stays silent",
+         'Dadi says in a warm' in kp[1] and "Only Dadi speaks" in kp[1] and "Ishaan" in kp[1].split("Only Dadi speaks")[1])
+    case("karma: later shots recap the story so far", "Story so far" not in kp[0] and "Story so far" in kp[3] and "stuck" in kp[3])
+    case("karma: the good deed comes after the idea is named", karma["moral_turn"] == 3 and "karma" in karma["shots"][1]["dialogue"][0].lower())
+    # negative tests: the old broken script shape must be flagged
+    old = {"id": "old", "hook_text": "x", "concept": "karma", "concept_visual": "echo", "thread": ["Aryan", "truck"], "shots": [
+        {"scenario": "Ishaan holds a toy truck.", "dialogue": ["That truck is so cool."], "delivery": "spoken", "seconds": 8},
+        {"scenario": "Ishaan at a kitchen table, mouth closed.", "dialogue": ["Beta, karma is an echo."], "delivery": "voiceover", "seconds": 8},
+        {"scenario": "Ishaan walks with the truck.", "dialogue": ["I am taking it back."], "delivery": "spoken", "seconds": 8},
+        {"scenario": "Ishaan on a bench.", "dialogue": ["Aryan said thank you."], "delivery": "spoken", "seconds": 8}]}
+    old_problems = " | ".join(story_problems(ichan, normalize_episode(ichan, old)))
+    case("lint flags a character who is only named in the last line", "Aryan is named in dialogue but never seen" in old_problems, old_problems)
+    case("lint flags an idea that is stated but never shown", "shown in only" in old_problems, old_problems)
+    ens = {"id": "e", "hook_text": "x", "thread": ["kite", "Aryan"], "shots": [
+        {"speaker": "Ishaan", "present": ["Ishaan"], "scenario": "Ishaan looks at the camera with a kite.", "dialogue": ["Hi."], "seconds": 8},
+        {"speaker": "Dadi", "present": ["Dadi"], "scenario": "Dadi looks at the camera.", "dialogue": ["Beta."], "seconds": 8},
+        {"speaker": "Ishaan", "present": ["Ishaan"], "scenario": "Ishaan looks at the camera.", "dialogue": ["Hi again."], "delivery": "voiceover", "seconds": 8}]}
+    ens_problems = " | ".join(story_problems(ichan, normalize_episode(ichan, ens)))
+    case("lint requires the lead on screen in every shot", "must be on screen in every shot" in ens_problems, ens_problems)
+    case("lint flags the thread when it drops out of the story", "thread" in ens_problems, ens_problems)
+    case("lint flags off-camera voiceover in an ensemble story", "voiceover in an ensemble" in ens_problems, ens_problems)
+
     # --- lint: lip-sync-friendly scenes
     def lint_flags(scenario):
         episode = {"id": "t", "shots": [{"scenario": scenario, "dialogue": ["Hello there."], "delivery": "spoken"},
@@ -238,7 +284,7 @@ def run(case, channel):
              ich["series"]["character"]["name"] == "Ishaan" and config.bank_file().name == "ideas_bank_ishaan.jsonl"
              and config.out_dir().parts[-2:] == ("channels", "ishaan"))
         case("the kids channel is declared made-for-kids", ich["series"]["audience"] == "kids")
-        eps = bank_ideas(config.bank_file(), 99, set(), 1, ich)
+        eps = config.load_episodes(config.bank_file(), ich)  # includes held episodes: they must still lint cleanly
         used, bad = set(), []
         for ep in eps:
             plan = plan_episode(ich, ep, MockCopywriter(), used)

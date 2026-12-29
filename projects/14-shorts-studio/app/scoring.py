@@ -89,7 +89,7 @@ def lint_episode(channel, episode, copy, packs, prompt, existing_titles=()):
               "AI labels must be on for YouTube, TikTok and Instagram", 3, True),
         check("scene_has_no_on_screen_text", not QUOTED_TEXT.search(scenario),
               "scene quotes on-screen text; Veo is told to render none, so drop it", 1),
-        check("character_pronoun_matches", not re.search(r"\b(she|her|hers)\b", scenario, re.I),
+        check("character_pronoun_matches", bool(channel["series"].get("cast")) or not re.search(r"\b(she|her|hers)\b", scenario, re.I),
               "Bubbles is a boy; scene uses she/her", 1),
         check("no_review_terms", not flagged,
               f"needs a human look: {', '.join(flagged)}" if flagged else "ok", 3, True),

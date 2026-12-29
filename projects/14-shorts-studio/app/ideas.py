@@ -109,8 +109,8 @@ def bank_ideas(path, count, used_ids, start_number, channel):
         if not line.strip() or len(picked) >= count:
             continue
         episode = json.loads(line)
-        if episode["id"] in used_ids:
-            continue
+        if episode["id"] in used_ids or episode.get("hold"):
+            continue  # `hold` = a reason this episode is not ready to render
         episode["episode"] = start_number + len(picked)
         episode["topic"] = episode["hook_text"]
         episode["trend_source"] = "bank"
